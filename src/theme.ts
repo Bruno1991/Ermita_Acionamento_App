@@ -1,5 +1,4 @@
 import { Check, Moon, Palette, Sun } from 'lucide';
-import { gravarLocal as guardar, lerLocal as ler } from './armazenamento';
 import { androidBridge } from './platform';
 import { botaoDoTopo, BTN_CHOICE, BTN_OPCAO, ESCOLHA_OFF, h, icon, marcarEscolha, OPCAO_ON } from './ui/dom';
 import { closeModal, openModal } from './ui/feedback';
@@ -41,6 +40,22 @@ const GRUPOS: readonly GrupoEstilo[] = ['Paletas modernas', 'Especiais e clássi
 const KEY = 'ermita_acionamento:theme';
 const ESTILO_KEY = 'ermita_acionamento:estilo';
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+function ler(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function guardar(key: string, valor: string): void {
+  try {
+    localStorage.setItem(key, valor);
+  } catch {
+    // sem armazenamento: vale só até fechar o app
+  }
+}
 
 function savedTheme(): Theme | null {
   const t = ler(KEY);

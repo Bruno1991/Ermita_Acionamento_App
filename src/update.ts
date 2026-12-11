@@ -1,9 +1,8 @@
 import { CloudDownload, LoaderCircle, X } from 'lucide';
-import { gravarLocal, lerLocal } from './armazenamento';
 import { LATEST_RELEASE_API, pickUpdate, type UpdateInfo } from './domain/update';
 import { androidBridge, UPDATE_EVENT, type UpdateStatus } from './platform';
 import { btn, BTN_LINK, byId, h, icon } from './ui/dom';
-import { toast } from './ui/feedback';
+import { showToast } from './ui/feedback';
 
 /**
  * Atualização do APK. Com internet, o app consulta a última Release do GitHub toda vez que é aberto (e ao voltar
@@ -18,9 +17,21 @@ const LAST_CHECK_KEY = 'ermita_acionamento:update-check';
 const RETORNO_MS = 60 * 60 * 1000;
 const TIMEOUT_MS = 10_000;
 
-const lastCheck = (): number => Number(lerLocal(LAST_CHECK_KEY)) || 0;
-/** Sem armazenamento, consulta de novo na próxima abertura. */
-const markChecked = (): void => gravarLocal(LAST_CHECK_KEY, String(Date.now()));
+function lastCheck(): number {
+  try {
+    return Number(localStorage.getItem(LAST_CHECK_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function markChecked(): void {
+  try {
+    localStorage.setItem(LAST_CHECK_KEY, String(Date.now()));
+  } catch {
+    // sem armazenamento: consulta de novo na próxima abertura
+  }
+}
 
 /** A API respondeu com erro (ex.: limite de 60 consultas/h por IP): espera RETORNO_MS antes de tentar de novo. */
 class ApiError extends Error {}
@@ -30,9 +41,22 @@ class RespostaEstranha extends Error {}
 const API_ERROR_KEY = 'ermita_acionamento:update-erro';
 
 /** O GitHub recusou há menos de RETORNO_MS (vale até ao abrir: muitos celulares dividem o IP da operadora). */
-const recusouHaPouco = (): boolean => Date.now() - (Number(lerLocal(API_ERROR_KEY)) || 0) < RETORNO_MS;
+function recusouHaPouco(): boolean {
+  try {
+    return Date.now() - (Number(localStorage.getItem(API_ERROR_KEY)) || 0) < RETORNO_MS;
+  } catch {
+    return false;
+  }
+}
 
-const marcaRecusa = (recusou: boolean): void => gravarLocal(API_ERROR_KEY, recusou ? String(Date.now()) : null);
+function marcaRecusa(recusou: boolean): void {
+  try {
+    if (recusou) localStorage.setItem(API_ERROR_KEY, String(Date.now()));
+    else localStorage.removeItem(API_ERROR_KEY);
+  } catch {
+    // sem armazenamento: nada a guardar
+  }
+}
 
 /** null = já está na versão mais recente. Lança erro sem internet, em timeout ou se a API recusar. */
 async function fetchUpdate(): Promise<UpdateInfo | null> {
@@ -79,7 +103,7 @@ export function initUpdates(): void {
   const placeBanner = (inFooter: boolean) => {
     if (inFooter) footerEl.prepend(banner);
     else byId('app').before(banner);
-    banner.className = `max-w-[720px] w-full mx-auto ${inFooter ? 'pb-3 text-left' : 'px-3 pt-3.5'} hidden`;
+    banner.className = `${inFooter ? 'max-w-[720px] w-full mx-auto pb-3 text-left' : 'max-w-[720px] w-full mx-auto px-3 pt-3.5'} hidden`;
   };
   /** Versão nova encontrada nesta abertura do app (não consulta de novo até reabrir, salvo pelo botão do rodapé). */
   let available: UpdateInfo | null = null;
@@ -111,7 +135,7 @@ export function initUpdates(): void {
   const install = (info: UpdateInfo) => {
     const error = bridge.installUpdate(info.url, info.size);
     if (error) {
-      toast(error);
+      showToast(error, 'error');
       return;
     }
     installing = info;
@@ -126,10 +150,10 @@ export function initUpdates(): void {
     if (status === 'permission') {
       render(info, 'Permita "Instalar apps desconhecidos" para o Acionamento e volte para o app: a instalação continua sozinha.');
     } else if (status === 'installing') {
-      render(info, `Confirme a instalação da versão ${info.version} na janela do Android. O formulário preenchido continua no app.`);
+      render(info, `Confirme a instalação da versão ${info.version} na janela do Android. O formulário e o histórico continuam no app.`);
     } else {
       installing = null;
-      toast(message || 'Não foi possível baixar a atualização. Tente de novo.');
+      showToast(message || 'Não foi possível baixar a atualização. Tente de novo.', 'error');
       render(info, offerText(info));
     }
   });
@@ -149,7 +173,7 @@ export function initUpdates(): void {
       if (available) {
         if (installing) {
           // Não apaga o "Baixando..." de um download em curso; o toque ainda recebe resposta.
-          if (manual) toast(`A versão ${installing.version} já está sendo baixada e instalada.`);
+          if (manual) showToast(`A versão ${installing.version} já está sendo baixada e instalada.`, 'info');
         } else if (manual) {
           placeBanner(true);
           render(available, offerText(available));
@@ -160,17 +184,19 @@ export function initUpdates(): void {
           render(available, offerText(available));
         }
       } else {
-        if (manual) toast(`Você já está na versão mais recente (${__APP_VERSION__}).`);
+        if (manual) showToast(`Você já está na versão mais recente (${__APP_VERSION__}).`, 'success');
       }
     } catch (e) {
       if (e instanceof ApiError) marcaRecusa(true); // GitHub recusou (limite de consultas): não insiste por 1 h
       if (manual) {
-        toast(
+        showToast(
           e instanceof ApiError
             ? 'O GitHub não respondeu agora. Tente de novo mais tarde.'
             : e instanceof RespostaEstranha
               ? 'Esta rede não deixou consultar o GitHub (Wi-Fi com login?). Tente de novo mais tarde.'
-              : 'Sem internet agora. A atualização é procurada sozinha quando houver sinal.');
+              : 'Sem internet agora. A atualização é procurada sozinha quando houver sinal.',
+          'warning',
+        );
       }
     } finally {
       if (manual) setChecking(false);

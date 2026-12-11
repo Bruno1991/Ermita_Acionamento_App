@@ -1,9 +1,16 @@
 /**
  * Ponte com o APK (android/: WebView + ErmitaBridge.kt). No navegador ela não existe e o app usa as APIs web.
- * Na WebView não há `navigator.share` nem nova aba: o envio ao WhatsApp passa pelo Android.
- * Métodos que devolvem texto: "" em caso de sucesso ou a mensagem de erro para mostrar.
+ * Na WebView não há download de blob, `navigator.share` nem nova aba: o PDF (base64 com o tipo) e o envio ao
+ * WhatsApp passam pelo Android (ErmitaBridge.kt). Métodos que devolvem texto: "" em caso de sucesso ou a mensagem de
+ * erro para mostrar (saveFile: "salvo:<nome>" no sucesso).
  */
 interface AndroidBridge {
+  /** PDF em Downloads. Sucesso: "salvo:<nome com que ficou em Downloads>" (o Android pode acrescentar " (1)"); erro: a mensagem. */
+  saveFile(base64: string, fileName: string, mime: string): string;
+  /** Abre o PDF no leitor do celular. */
+  openFile(base64: string, fileName: string, mime: string): string;
+  /** Compartilhamento do Android com o PDF. */
+  shareFile(base64: string, fileName: string, mime: string): string;
   /** Cor de fundo do tema (#rrggbb) e modo, para as barras de status e de navegação acompanharem o app. */
   setSystemBars(color: string, dark: boolean): void;
   /**
@@ -42,6 +49,9 @@ declare global {
 }
 
 export const androidBridge: AndroidBridge | undefined = window.ErmitaAndroid;
+
+/** Prefixo da resposta de sucesso de `saveFile` (RegrasArquivo.kt, SALVO). */
+export const SAVED_PREFIX = 'salvo:';
 
 export async function blobToBase64(blob: Blob): Promise<string> {
   const bytes = new Uint8Array(await blob.arrayBuffer());

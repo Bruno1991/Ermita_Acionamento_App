@@ -8,10 +8,16 @@
     <!-- Abrir o instalador do Android com o APK baixado (o usuário libera uma vez para este app). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- Só Android 7 a 9: salvar o PDF na pasta Downloads. Do Android 10 em diante não precisa. -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
     <!-- Câmera: "Tirar foto" usa o app de câmera do celular (TakePicture), sem a permissão CAMERA. -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
-    <!-- Android 11+: saber se o WhatsApp está instalado (envio de fotos direto para ele) e abrir links wa.me. -->
+    <!-- Android 11+: saber se o WhatsApp está instalado (envio de fotos direto para ele), abrir links wa.me e saber
+         se há um app para abrir o PDF ("Abrir PDF"). -->
     <queries>
         <package android:name="com.whatsapp" />
         <package android:name="com.whatsapp.w4b" />
@@ -25,6 +31,10 @@
         <intent>
             <action android:name="android.intent.action.SEND_MULTIPLE" />
             <data android:mimeType="image/jpeg" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="application/pdf" />
         </intent>
     </queries>
 
@@ -49,7 +59,8 @@
             </intent-filter>
         </activity>
 
-        <!-- Entrega fotos (câmera e envio) e o APK de atualização a outros apps sem expor os arquivos do app. -->
+        <!-- Entrega fotos (câmera e envio), o PDF do acionamento (leitor de PDF e compartilhamento) e o APK de
+             atualização a outros apps sem expor os arquivos do app. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

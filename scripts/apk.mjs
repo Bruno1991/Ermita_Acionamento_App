@@ -4,6 +4,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { gradle } from './gradle.mjs';
+import { isUnusedAsset } from './unused-assets.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = `${root}dist`;
@@ -13,7 +14,7 @@ const version = JSON.parse(readFileSync(`${root}package.json`, 'utf8')).version;
 if (!existsSync(`${dist}/index.html`)) throw new Error('dist/ vazio: rode `pnpm build` antes (ou use `pnpm apk`).');
 
 rmSync(www, { recursive: true, force: true });
-cpSync(dist, www, { recursive: true });
+cpSync(dist, www, { recursive: true, filter: (path) => !isUnusedAsset(path) });
 
 // Saída limpa: sem isso, faltando a assinatura, um app-release.apk de um build anterior seria copiado com o nome novo.
 const out = `${root}android/app/build/outputs/apk/release`;

@@ -10,6 +10,12 @@ for (const estilo of ESTILOS) {
     test(`acessibilidade do tema ${estilo} (${tema === 'light' ? 'claro' : 'escuro'}): sem violações`, async ({ page }) => {
       await page.addInitScript(
         ([estilo, tema]) => {
+          if (sessionStorage.getItem('semeado')) return;
+          sessionStorage.setItem('semeado', '1');
+          // Um acionamento no histórico (PDF não baixado), para auditar a janela do histórico com os botões.
+          const dados = { ocorrencia: '1200008', equipe: 'RO-PVH-07', endereco: 'Rua A', acesso: { opcao: 'Fácil acesso', outro: '' } };
+          const registro = { id: 'r1', dados, finalizadoEm: '2026-12-10T10:00:00.000Z', baixadaEm: '', fotos: 0 };
+          localStorage.setItem('ermita_acionamento:v1', JSON.stringify({ versao: 1, rascunho: {}, historico: [registro], reaberta: null }));
           localStorage.setItem('ermita_acionamento:estilo', estilo);
           localStorage.setItem('ermita_acionamento:theme', tema);
         },
@@ -27,8 +33,13 @@ for (const estilo of ESTILOS) {
       }
       await page.locator('details summary').click();
       await page.locator('#btnEnviar').click();
-      await expect(page.locator('#toast')).toHaveClass(/show/);
+      await expect(page.locator('.balao')).toBeVisible();
       const achadas = await violacoes('formulário');
+
+      await page.getByRole('button', { name: 'Últimos acionamentos' }).click();
+      await expect(page.getByTestId('registro')).toHaveCount(1);
+      achadas.push(...(await violacoes('histórico')));
+      await page.getByRole('button', { name: 'Fechar' }).last().click();
 
       await page.getByRole('button', { name: 'Escolher o tema' }).click();
       achadas.push(...(await violacoes('janela de temas')));

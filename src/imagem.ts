@@ -1,3 +1,4 @@
+import type { FotoPdf } from './pdf';
 /** Lado maior e qualidade das fotos anexadas (as mesmas do modelo original): leves para o WhatsApp e nítidas. */
 const LADO_MAX = 1600;
 const QUALIDADE = 0.8;
@@ -34,4 +35,17 @@ export function reduzirImagem(arquivo: Blob): Promise<Blob> {
     };
     img.src = url;
   });
+}
+
+/** JPEG pronto para o PDF (bytes + tamanho em px); null se a foto não for JPEG ou não der para ler. */
+export async function jpegParaPdf(blob: Blob): Promise<FotoPdf | null> {
+  if (blob.type !== 'image/jpeg') return null; // reduzirImagem sempre entrega JPEG; só o que ele não conseguiu ler fica de fora
+  try {
+    const bmp = await createImageBitmap(blob);
+    const tamanho = { largura: bmp.width, altura: bmp.height };
+    bmp.close();
+    return { jpeg: new Uint8Array(await blob.arrayBuffer()), ...tamanho };
+  } catch {
+    return null;
+  }
 }

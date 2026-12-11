@@ -102,6 +102,8 @@ test('GitHub recusou há pouco (limite de consultas): ao abrir de novo o app nã
   });
   await page.goto('/');
   await expect.poll(() => consultas).toBe(1);
+  // Recarregar só depois de o app gravar a recusa (a consulta sai antes da resposta ser tratada).
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('ermita_acionamento:update-erro'))).not.toBeNull();
   await page.reload();
   await page.waitForTimeout(500);
   expect(consultas).toBe(1);

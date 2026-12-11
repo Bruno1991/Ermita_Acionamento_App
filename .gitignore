@@ -16,3 +16,6 @@ android/local.properties
 android/app/src/main/assets/www/
 release/
 *.jks
+
+# PDF de exemplo do design: tem fotos e dados reais de campo (placa, medidor, UTM). Fica só neste computador.
+design/*.pdf

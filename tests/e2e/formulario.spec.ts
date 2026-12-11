@@ -58,7 +58,7 @@ test('obrigatórios: marca o que falta, avisa e desmarca ao preencher', async ({
   });
   await page.goto('/');
   await page.locator('#btnEnviar').click();
-  await expect(page.locator('#toast')).toHaveText('Preencha os campos obrigatórios (*)');
+  await expect(page.locator('.balao')).toHaveText('Preencha os campos obrigatórios (*)');
   for (const id of ['ocorrencia', 'equipe', 'endereco', 'acesso']) await expect(page.locator(`#${id}`)).toHaveClass(/faltando/);
   await expect(page.locator('#ocorrencia')).toHaveAttribute('aria-invalid', 'true');
 
@@ -117,7 +117,7 @@ test('Limpar pergunta antes, apaga tudo e guarda só o número do WhatsApp', asy
   await page.locator('#btnLimpar').click();
   await expect(page.getByRole('dialog')).toContainText('Limpar todas as respostas?');
   await expect(page.getByRole('button', { name: 'Cancelar' })).toBeFocused(); // Enter por engano não apaga
-  await page.getByRole('button', { name: 'Limpar', exact: true }).last().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Limpar', exact: true }).click();
 
   await expect(page.locator('#ocorrencia')).toHaveValue('');
   await expect(page.locator('input[name="caso"]:checked')).toHaveCount(0);
@@ -135,7 +135,7 @@ test('Copiar põe a mensagem na área de transferência', async ({ page, context
   await page.goto('/');
   await preencher(page);
   await page.locator('#btnCopiar').click();
-  await expect(page.locator('#toast')).toHaveText('Texto copiado!');
+  await expect(page.locator('.balao')).toHaveText('Texto copiado!');
   // A área de transferência do Windows devolve \r\n; o app copia \n.
   const copiado = await page.evaluate(() => navigator.clipboard.readText().then((t) => t.replace(/\r\n/g, '\n')));
   expect(copiado).toBe(await page.locator('#preview').textContent());
@@ -146,6 +146,9 @@ async function comoApk(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const w = window as unknown as Record<string, unknown>;
     w.ErmitaAndroid = {
+      saveFile: () => 'salvo:x.pdf',
+      openFile: () => '',
+      shareFile: () => '',
       setSystemBars: () => undefined,
       installUpdate: () => '',
       abrirWhatsApp: (url: string) => {
@@ -178,7 +181,7 @@ test('APK com fotos: manda texto e JPEGs ao Android e copia o texto', async ({ p
   await page.locator('#fotoGaleria').setInputFiles([foto('a.png'), foto('b.png')]);
   await expect(page.locator('#fotoInfo')).toHaveText('2 foto(s) anexada(s).');
   await page.locator('#btnEnviar').click();
-  await expect(page.locator('#toast')).toContainText('O texto também foi copiado.');
+  await expect(page.locator('.balao')).toContainText('O texto também foi copiado.');
 
   const enviado = await page.evaluate(() => (window as unknown as { __fotos?: { texto: string; fotos: string[] } }).__fotos);
   const mensagem = await page.locator('#preview').textContent();
@@ -190,6 +193,7 @@ test('APK com fotos: manda texto e JPEGs ao Android e copia o texto', async ({ p
 
 test('voltar do Android fecha a janela aberta antes de sair', async ({ page }) => {
   await page.goto('/');
+  await expect(page.locator('#ocorrencia')).toBeVisible(); // o app monta depois de ler o espelho do IndexedDB
   expect(await page.evaluate(() => window.ermitaBack?.())).toBe(false);
   await page.locator('#btnLimpar').click();
   await expect(page.getByRole('dialog')).toBeVisible();

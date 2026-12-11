@@ -1,10 +1,10 @@
-// Gera os ícones do app a partir de assets-src/icon.svg (quadrado azul com o raio). Rode com `pnpm icons` após
+// Gera os ícones do app a partir de design/icon.svg (quadrado azul com o raio). Rode com `pnpm icons` após
 // mudar o desenho: favicon e ícones da página (public/) e os mipmaps do APK (android/app/src/main/res/).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
-const svg = readFileSync(fileURLToPath(new URL('../assets-src/icon.svg', import.meta.url)), 'utf8');
+const svg = readFileSync(fileURLToPath(new URL('../design/icon.svg', import.meta.url)), 'utf8');
 const pub = fileURLToPath(new URL('../public/', import.meta.url));
 const res = fileURLToPath(new URL('../android/app/src/main/res/', import.meta.url));
 const transparent = { r: 0, g: 0, b: 0, alpha: 0 };

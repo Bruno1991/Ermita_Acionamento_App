@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
+    <!-- PDF do acionamento entregue ao leitor de PDF e ao compartilhamento (ErmitaBridge.openFile/shareFile). -->
+    <cache-path name="pdf" path="pdf/" />
     <!-- APK baixado pelo Updater.kt, entregue ao instalador do Android. -->
     <cache-path name="update" path="update/" />
     <!-- Fotos entregues ao WhatsApp (ErmitaBridge.enviarFotos). -->

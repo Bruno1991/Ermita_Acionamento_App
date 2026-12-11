@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 // Roda contra o build de produção (`pnpm build` antes), no Chrome instalado, com tela de celular.
 export default defineConfig({
   testDir: 'tests/e2e',
+  snapshotPathTemplate: '{testDir}/__snapshots__/{testFileName}/{arg}{ext}',
   fullyParallel: true,
   reporter: 'list',
   use: {

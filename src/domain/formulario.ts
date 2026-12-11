@@ -100,3 +100,8 @@ export function valorEscolha(e: Escolha): string {
 export function naOrdem(lista: readonly string[], marcados: readonly string[]): string[] {
   return lista.filter((v) => marcados.includes(v));
 }
+
+/** Nada preenchido além do número do WhatsApp (que sobrevive ao "Limpar"). */
+export function estaVazio(a: Acionamento): boolean {
+  return JSON.stringify(a) === JSON.stringify(acionamentoVazio(a.fone));
+}
