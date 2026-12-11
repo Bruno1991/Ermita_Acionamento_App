@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Ícone do Acionamento: quadrado arredondado azul (#0B5CAD, a faixa do app) com um raio amarelo de contorno branco. -->
+  <rect width="512" height="512" rx="112" fill="#0B5CAD"/>
+  <path id="raio" d="M292 52 L132 292 H244 L212 460 L380 212 H268 Z" fill="#FFD23F" stroke="#FFFFFF" stroke-width="18" stroke-linejoin="round"/>
+</svg>

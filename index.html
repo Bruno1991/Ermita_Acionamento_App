@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f2f4f7" />
+    <meta name="description" content="Acionamento de Manutenção: monta a mensagem do acionamento e envia ao WhatsApp com as fotos, funciona sem internet." />
+    <title>Acionamento de Manutenção</title>
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // Estilo e claro/escuro antes da primeira pintura (evita piscar). Mesmas chaves e ids de src/theme.ts.
+      (function () {
+        var t, e;
+        try { t = localStorage.getItem('ermita_acionamento:theme'); e = localStorage.getItem('ermita_acionamento:estilo'); } catch (x) {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+        document.documentElement.dataset.estilo = e && /^(original|moderno|floresta|sol-forte|win98|xp|win10)$/.test(e) ? e : 'original';
+      })();
+    </script>
+  </head>
+  <body class="font-sans">
+    <header class="topo barra-app">
+      <div class="topo-conteudo">
+        <span id="estilo-toggle" class="size-11"></span>
+        <h1><span aria-hidden="true">⚡</span> ACIONAMENTO DE MANUTENÇÃO</h1>
+        <span id="theme-toggle" class="size-11"></span>
+      </div>
+    </header>
+
+    <!-- Aviso de versão nova do APK (src/update.ts). -->
+    <div id="update-banner" class="hidden" role="status" aria-live="polite"></div>
+
+    <!-- O formulário é montado por src/ui/tela.ts a partir de src/domain/formulario.ts. -->
+    <main id="app"></main>
+
+    <footer class="rodape-app sobre-app">
+      <p class="font-semibold">© Ermita App</p>
+      <!-- Versão e "Procurar atualização" (src/update.ts). -->
+      <p id="app-version"></p>
+    </footer>
+
+    <!-- Limpar, Copiar e Enviar WhatsApp, fixos embaixo (src/ui/tela.ts). -->
+    <div class="barra-acoes"><div class="barra-interna" id="acoes"></div></div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div id="modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4"></div>
+
+    <noscript>Ative o JavaScript para usar o Acionamento.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
