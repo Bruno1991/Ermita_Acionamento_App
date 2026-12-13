@@ -34,7 +34,7 @@ class RegrasAtualizacaoTest {
         assertNull(RegrasAtualizacao.recusaApk(app, 10419, app, 10418))
         assertEquals("a versão baixada não é mais nova que a instalada", RegrasAtualizacao.recusaApk(app, 10418, app, 10418))
         assertEquals("a versão baixada não é mais nova que a instalada", RegrasAtualizacao.recusaApk(app, 10417, app, 10418))
-        assertEquals("o arquivo baixado não é do Acionamento", RegrasAtualizacao.recusaApk("com.outro", 99999, app, 10418))
+        assertEquals("o arquivo baixado não é do app Acionamento", RegrasAtualizacao.recusaApk("com.outro", 99999, app, 10418))
         assertEquals("o arquivo baixado não é um APK válido", RegrasAtualizacao.recusaApk(null, 0, app, 10418))
     }
 

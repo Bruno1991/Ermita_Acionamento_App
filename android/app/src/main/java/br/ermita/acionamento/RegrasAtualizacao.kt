@@ -4,10 +4,10 @@ import java.io.IOException
 
 /**
  * Regras do atualizador sem nada do Android (testadas em src/test): o que o [Updater] aceita baixar e instalar.
- * Quem procura a versão nova é o src/update.ts; aqui só as conferências do lado nativo.
+ * Quem procura a versão nova é o comum/update.ts; aqui só as conferências do lado nativo.
  */
 object RegrasAtualizacao {
-    /** Mesmo prefixo de src/domain/update.ts: o app só baixa APK das Releases do próprio repositório. */
+    /** Mesmo prefixo de app/versao.ts: o app só baixa APK das Releases do próprio repositório. */
     const val DOWNLOAD_PREFIX = "https://github.com/Bruno1991/Ermita_Acionamento_App/releases/download/"
 
     /** Só APK das Releases do repositório (outro site, outro repositório ou outro tipo de arquivo: recusa). */
@@ -26,7 +26,7 @@ object RegrasAtualizacao {
      */
     fun recusaApk(pacoteBaixado: String?, versaoBaixada: Long, pacoteInstalado: String, versaoInstalada: Long): String? = when {
         pacoteBaixado == null -> "o arquivo baixado não é um APK válido"
-        pacoteBaixado != pacoteInstalado -> "o arquivo baixado não é do Acionamento"
+        pacoteBaixado != pacoteInstalado -> "o arquivo baixado não é do app Acionamento"
         versaoBaixada <= versaoInstalada -> "a versão baixada não é mais nova que a instalada"
         else -> null
     }

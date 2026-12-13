@@ -1,11 +1,32 @@
+import { readFileSync } from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+import modulo from './modulos/acionamento/modulo.json' with { type: 'json' };
 import pkg from './package.json' with { type: 'json' };
 
+const raiz = import.meta.dirname;
+// A versão é a do app (package.json, a mesma do APK), não a do módulo no hub.
+const app = { id: modulo.id, nome: modulo.nome, descricao: modulo.descricao, dono: modulo.dono, versao: pkg.version };
+const texto = (s: string) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+
+const pagina: Plugin = {
+  name: 'pagina-comum',
+  transformIndexHtml: {
+    order: 'pre',
+    handler: () =>
+      readFileSync(`${raiz}/comum/pagina.html`, 'utf8')
+        .replaceAll('%NOME%', texto(app.nome))
+        .replaceAll('%DESCRICAO%', texto(app.descricao))
+        .replaceAll('%DONO%', texto(app.dono)),
+  },
+};
+
 export default defineConfig({
-  // Caminhos relativos: o build funciona dentro do APK (assets/www) e em qualquer pasta de servidor.
+  root: `${raiz}/app`,
+  publicDir: `${raiz}/modulos/acionamento/public`,
+  // Caminhos relativos: o build funciona em qualquer pasta. A pasta é a do hub para os testes de tela serem os mesmos.
   base: './',
-  // Versão do app (mesma do APK: o build.gradle.kts lê o package.json), comparada com a das Releases.
-  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
-  plugins: [tailwindcss()],
+  build: { outDir: `${raiz}/dist/m/acionamento`, emptyOutDir: true },
+  define: { __MODULO__: JSON.stringify(app), __MODULOS__: '[]' },
+  plugins: [pagina, tailwindcss()],
 });

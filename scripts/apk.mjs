@@ -1,4 +1,4 @@
-// Monta o APK offline: copia o build web (dist/) para dentro do app Android e roda o Gradle.
+// Monta o APK offline: copia o build web (dist/m/acionamento/) para dentro do app Android e roda o Gradle.
 // Uso: `pnpm apk` (faz o `vite build` antes). Saída: release/Acionamento-<versão>.apk, assinado com a
 // chave de C:\dev\.secrets (variáveis ERMITA_ACIONAMENTO_* em C:\dev\.env).
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
@@ -7,7 +7,7 @@ import { gradle } from './gradle.mjs';
 import { isUnusedAsset } from './unused-assets.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const dist = `${root}dist`;
+const dist = `${root}dist/m/acionamento`;
 const www = `${root}android/app/src/main/assets/www`;
 const version = JSON.parse(readFileSync(`${root}package.json`, 'utf8')).version;
 

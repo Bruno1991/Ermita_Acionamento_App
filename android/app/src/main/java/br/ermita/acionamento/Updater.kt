@@ -14,7 +14,7 @@ import kotlin.concurrent.thread
 
 /**
  * Baixa o APK de uma Release do GitHub e abre o instalador do Android (quem procura a versão nova é o
- * src/update.ts). O Android só instala por cima um APK do mesmo pacote assinado com a mesma chave, e os dados do
+ * comum/update.ts). O Android só instala por cima um APK do mesmo pacote assinado com a mesma chave, e os dados do
  * app continuam. O andamento vai para a página por [emit]: "permission", "installing" ou "error".
  */
 class Updater(private val activity: Activity, private val emit: (status: String, message: String) -> Unit) {
@@ -24,7 +24,7 @@ class Updater(private val activity: Activity, private val emit: (status: String,
         if (!RegrasAtualizacao.enderecoValido(url)) return "Endereço de atualização inválido."
         if (busy) return ""
         busy = true
-        thread(name = "ermita-update") {
+        thread(name = "app-update") {
             try {
                 val apk = download(url, size)
                 try {

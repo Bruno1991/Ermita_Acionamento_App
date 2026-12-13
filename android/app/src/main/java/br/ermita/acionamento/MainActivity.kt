@@ -27,7 +27,7 @@ import java.io.File
 
 /**
  * O app web (build do Vite, copiado para assets/www pelo scripts/apk.mjs) roda numa WebView, 100% offline
- * (a internet só serve para procurar e baixar atualizações, src/update.ts + Updater.kt, e para o WhatsApp).
+ * (a internet só serve para procurar e baixar atualizações, comum/update.ts + Updater.kt, e para links).
  * O WebViewAssetLoader serve os arquivos do APK em https://appassets.androidplatform.net: contexto seguro,
  * então localStorage, IndexedDB, área de transferência e o restante funcionam como no navegador.
  */
@@ -48,9 +48,9 @@ class MainActivity : ComponentActivity() {
         val resposta = if (ok && foto != null) arrayOf(foto) else null
         if (respostaArquivos != null || resposta == null) return@registerForActivityResult responderArquivos(resposta)
         // O Android fechou o app enquanto a câmera estava aberta: a página nova não pediu nada. A foto fica guardada
-        // e a página a busca (ErmitaBridge.fotoPendente), ao abrir ou ao receber este aviso.
+        // e a página a busca (Ponte.fotoPendente), ao abrir ou ao receber este aviso.
         FotoPendente.uri = foto
-        webView.evaluateJavascript("window.dispatchEvent(new Event('ermita-foto-pendente'))", null)
+        webView.evaluateJavascript("window.dispatchEvent(new Event('ferramentas-foto-pendente'))", null)
     }
 
     private val galeriaVarias = registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
@@ -73,11 +73,11 @@ class MainActivity : ComponentActivity() {
             .addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
 
-        // Andamento da atualização para a página (evento UPDATE_EVENT de src/platform.ts, escutado em src/update.ts).
+        // Andamento da atualização para a página (evento UPDATE_EVENT de comum/platform.ts, escutado em comum/update.ts).
         updater = Updater(this) { status, message ->
             val detail = JSONObject().put("status", status).put("message", message)
             runOnUiThread {
-                webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('ermita-update', { detail: $detail }))", null)
+                webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('app-update', { detail: $detail }))", null)
             }
         }
 
@@ -114,7 +114,7 @@ class MainActivity : ComponentActivity() {
                     return true
                 }
             }
-            addJavascriptInterface(ErmitaBridge(this@MainActivity, updater), "ErmitaAndroid")
+            addJavascriptInterface(Ponte(this@MainActivity, updater), "FerramentasAndroid")
         }
         // O padding vai num contêiner, não na WebView: a WebView ignora o próprio padding ao desenhar a página,
         // e o app ficava por baixo da barra de notificação e da barra de navegação.
@@ -122,7 +122,7 @@ class MainActivity : ComponentActivity() {
         setContentView(root)
 
         // Conteúdo entre as barras do sistema (e fora do recorte da câmera); o fundo delas é o da janela
-        // (ErmitaBridge.setSystemBars pinta com a cor do tema).
+        // (Ponte.setSystemBars pinta com a cor do tema).
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             // Borda a borda o sistema não encolhe a janela para o teclado: a parte de baixo reserva o maior dos dois,
@@ -136,11 +136,11 @@ class MainActivity : ComponentActivity() {
         // Sem estado salvo da WebView (ou ilegível), carrega do começo: o formulário está no rascunho gravado.
         if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) webView.loadUrl(START_URL)
 
-        // Voltar do Android: primeiro a página (window.ermitaBack fecha uma janela aberta); senão, voltar do histórico
+        // Voltar do Android: primeiro a página (window.ferramentasBack fecha uma janela aberta); senão, voltar do histórico
         // da WebView; sem histórico, sai do app.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                webView.evaluateJavascript("typeof window.ermitaBack === 'function' && window.ermitaBack()") { handled ->
+                webView.evaluateJavascript("typeof window.ferramentasBack === 'function' && window.ferramentasBack()") { handled ->
                     if (handled == "true") return@evaluateJavascript
                     if (webView.canGoBack()) webView.goBack() else finish()
                 }
@@ -172,7 +172,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Só até a página carregar: depois quem manda é o tema do app (src/theme.ts → ErmitaBridge.setSystemBars),
+     * Só até a página carregar: depois quem manda é o tema do app (comum/theme.ts → Ponte.setSystemBars),
      * que segue o celular ou a escolha feita no botão de tema.
      */
     private fun updateBarIcons() {

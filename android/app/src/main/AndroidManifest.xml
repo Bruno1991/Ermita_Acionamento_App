@@ -2,8 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- O app inteiro está dentro do APK e funciona 100% offline. A internet só é usada para procurar uma versão
-         nova nas Releases do GitHub e baixar o APK dela (src/update.ts + Updater.kt); nenhum dado do formulário sai
-         por aqui (o envio é feito pelo próprio WhatsApp). -->
+         nova nas Releases do GitHub e baixar o APK dela (comum/update.ts + Updater.kt); nenhum dado do formulário sai
+         por aqui. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Abrir o instalador do Android com o APK baixado (o usuário libera uma vez para este app). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -16,21 +16,10 @@
     <!-- Câmera: "Tirar foto" usa o app de câmera do celular (TakePicture), sem a permissão CAMERA. -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
-    <!-- Android 11+: saber se o WhatsApp está instalado (envio de fotos direto para ele), abrir links wa.me e saber
-         se há um app para abrir o PDF ("Abrir PDF"). -->
+    <!-- Android 11+: saber se há câmera e um app para abrir o PDF ("Abrir PDF"). -->
     <queries>
-        <package android:name="com.whatsapp" />
-        <package android:name="com.whatsapp.w4b" />
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="https" android:host="wa.me" />
-        </intent>
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.SEND_MULTIPLE" />
-            <data android:mimeType="image/jpeg" />
         </intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />
@@ -42,9 +31,9 @@
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="@string/app_name"
+        android:label="Acionamento"
         android:supportsRtl="false"
-        android:theme="@style/Theme.Acionamento">
+        android:theme="@style/Theme.App">
 
         <!-- A Activity não é recriada por mudança de configuração (fonte, idioma, tela dividida...): a WebView, o
              pedido de foto e o download da atualização seguem com a mesma página. -->
@@ -59,7 +48,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Entrega fotos (câmera e envio), o PDF do acionamento (leitor de PDF e compartilhamento) e o APK de
+        <!-- Entrega fotos (câmera), o PDF (leitor de PDF e compartilhamento) e o APK de
              atualização a outros apps sem expor os arquivos do app. -->
         <provider
             android:name="androidx.core.content.FileProvider"

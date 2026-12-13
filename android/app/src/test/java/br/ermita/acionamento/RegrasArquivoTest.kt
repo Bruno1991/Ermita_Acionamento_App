@@ -12,8 +12,8 @@ class RegrasArquivoTest {
         assertEquals("Acionamento_de_Manuten__o.pdf", RegrasArquivo.safeName("Acionamento de Manutenção", "pdf"))
         assertEquals("x.pdf", RegrasArquivo.safeName("../../pasta/x.pdf", "pdf")) // barra nunca vira caminho
         assertEquals("ARQ.PDF", RegrasArquivo.safeName("ARQ.PDF", "pdf"))
-        assertEquals("acionamento.pdf", RegrasArquivo.safeName("...", "pdf"))
-        assertEquals("acionamento.pdf", RegrasArquivo.safeName("", "pdf"))
+        assertEquals("arquivo.pdf", RegrasArquivo.safeName("...", "pdf"))
+        assertEquals("arquivo.pdf", RegrasArquivo.safeName("", "pdf"))
         val nome = RegrasArquivo.safeName("a/b c:ç*?.pdf", "pdf")
         assertTrue(nome.matches(Regex("[A-Za-z0-9_.-]+\\.pdf")))
     }

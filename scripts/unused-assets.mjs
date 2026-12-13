@@ -1,9 +1,18 @@
-// Arquivos do build que o app nunca carrega: as dependências opcionais do jsPDF (doc.html() e SVG). O APK
-// (scripts/apk.mjs) não leva esses arquivos. Os padrões do jsPDF são os do Ferracine Prod; os de fontes de outros
-// alfabetos ficam de fora porque aqui o build só gera fontes latinas.
+// Arquivos do build que o app nunca carrega. Uma lista só para o cache offline do PWA (vite.config.ts,
+// globIgnores) e para o APK (scripts/apk.mjs).
+export const UNUSED_ASSET_GLOBS = [
+  // A Inter traz vários alfabetos; o app só usa o latino.
+  '**/*cyrillic*',
+  '**/*greek*',
+  '**/*vietnamese*',
+  // Dependências opcionais do jsPDF (doc.html() e SVG), que o app não usa.
+  '**/html2canvas-*.js',
+  '**/purify.es-*.js',
+  '**/index.es-*.js',
+];
 
-/** Testa o nome de um arquivo do build (cópias fora do Vite). */
+/** Os mesmos padrões como teste de nome de arquivo (para cópias fora do Vite). */
 export function isUnusedAsset(path) {
   const name = path.replace(/\\/g, '/').split('/').pop() ?? '';
-  return /^(html2canvas|purify\.es|index\.es)-.*\.js$/.test(name);
+  return /cyrillic|greek|vietnamese/.test(name) || /^(html2canvas|purify\.es|index\.es)-.*\.js$/.test(name);
 }

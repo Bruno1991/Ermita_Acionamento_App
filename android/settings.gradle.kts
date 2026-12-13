@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ErmitaAcionamento"
+rootProject.name = "Acionamento"
 include(":app")

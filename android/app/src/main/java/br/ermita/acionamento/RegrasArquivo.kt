@@ -1,11 +1,11 @@
 package br.ermita.acionamento
 
 /**
- * Regras dos arquivos que o app salva, abre e compartilha (o PDF do acionamento), sem nada do Android (testadas em
- * src/test). Quem monta o PDF é o app web (src/pdf.ts); a ponte (ErmitaBridge) só grava e entrega.
+ * Regras dos arquivos que o app salva, abre e compartilha (o PDF), sem nada do Android (testadas em
+ * src/test). Quem monta o PDF é o app web (pdf.ts do módulo); a ponte (Ponte) só grava e entrega.
  */
 object RegrasArquivo {
-    /** Prefixo da resposta de sucesso de saveFile (src/platform.ts, SAVED_PREFIX). */
+    /** Prefixo da resposta de sucesso de saveFile (comum/platform.ts, SAVED_PREFIX). */
     const val SALVO = "salvo:"
 
     /** Só os tipos que o app gera: extensão → tipo do arquivo. */
@@ -17,7 +17,7 @@ object RegrasArquivo {
 
     /** Só letras, números, "_", "-" e "." (o nome vem do app, mas nunca vira caminho), terminando em `.ext`. */
     fun safeName(fileName: String, ext: String): String {
-        val base = fileName.substringAfterLast('/').replace(Regex("[^A-Za-z0-9_.-]"), "_").trim('.').ifBlank { "acionamento" }
+        val base = fileName.substringAfterLast('/').replace(Regex("[^A-Za-z0-9_.-]"), "_").trim('.').ifBlank { "arquivo" }
         return if (base.endsWith(".$ext", ignoreCase = true)) base else "$base.$ext"
     }
 
