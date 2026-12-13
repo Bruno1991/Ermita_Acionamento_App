@@ -1,21 +1,17 @@
 node_modules/
 dist/
+release/
 .pnpm-store/
 test-results/
 playwright-report/
 *.log
+*.jks
+*.pem
 .env
 .env.*
 
-# Android (APK)
-android/.gradle/
-android/.kotlin/
-android/build/
-android/app/build/
-android/local.properties
-android/app/src/main/assets/www/
-release/
-*.jks
+# Projeto Android, gerado pelo kit a cada `pnpm apk`
+/android/
 
 # PDF de exemplo do design: tem fotos e dados reais de campo (placa, medidor, UTM). Fica só neste computador.
 design/*.pdf

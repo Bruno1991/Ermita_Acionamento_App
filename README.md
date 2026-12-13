@@ -35,8 +35,7 @@ pnpm check    # tipos, testes, build e testes de tela
 pnpm apk      # release/Acionamento-X.Y.Z.apk
 ```
 
-O código é gerado a partir do projeto Ferramentas de Campo, onde este formulário também é um módulo. Veja o CLAUDE.md
-antes de mudar algo aqui.
+Este repositório é a origem do app. Ele também aparece dentro do Ferramentas de Campo, que lê a última Release daqui.
 
 ## Créditos
 

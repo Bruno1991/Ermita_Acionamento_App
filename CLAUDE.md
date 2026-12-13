@@ -2,35 +2,35 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-App Android "Acionamento" (dono: Ermita App): o mesmo módulo do hub Ferramentas de Campo, num APK próprio. Textos, docs
-e commits em pt-BR. **Publicar (push, Release) só com OK do usuário**: uma Release chega a todos os celulares.
-
-## Não edite aqui
-
-Quase tudo é copiado do hub por `pnpm avulsos acionamento`, rodado em `C:\dev\s_HFC_App`, e a próxima cópia passa
-por cima (inclusive deste arquivo). Mude na origem:
-
-| Aqui | Origem no hub |
-|---|---|
-| `comum/`, `modulos/acionamento/`, testes deles | os mesmos caminhos (as regras estão no CLAUDE.md de lá) |
-| `app/`, `android/`, `scripts/`, `comum/update.ts`, configurações, CLAUDE.md | `avulso/modelo/` |
-| README.md e o que só este app tem | `avulso/acionamento/` |
-| nome, pacote, repositório, chave | `avulso/apps.json` |
-
-Só daqui: a versão (`package.json`), o `pnpm-lock.yaml` e os ícones do APK (`pnpm icons`, de `design/icone.png`).
+App Android "Acionamento" (dono: Ermita App). **Este repositório é a origem do app**: daqui sai o APK separado e também o módulo
+que aparece no hub Ferramentas de Campo (`../s_HFC_App`). Textos, docs e commits em pt-BR. **Publicar (push, Release) só com
+OK do usuário**: uma Release chega a todos os celulares, pelo app separado e pelo hub.
 
 ## Comandos
 
-`pnpm lint` · `pnpm test` (Vitest; um arquivo: `pnpm test storage`) · `pnpm test:android` (JUnit) · `pnpm build` ·
-`pnpm test:e2e` (Playwright contra o dist/: faça o build antes) · `pnpm check` (tudo) · `pnpm apk`
-(release/Acionamento-X.Y.Z.apk) · `pnpm release` (sobe a versão, confere, commit, push e Release).
+```
+pnpm dev
+pnpm check                            # tipos, testes, build e telas
+pnpm test storage                     # um arquivo de teste
+pnpm exec playwright test -g "..."    # telas: rodam contra o dist/, faça o build antes
+pnpm apk                              # release/Acionamento-X.Y.Z.apk
+pnpm exec kit publicacao              # depois do apk: o módulo para o hub e o publicacao.json assinado
+pnpm release "o que mudou"            # sobe a versão, confere, commit, push e Release com os três arquivos
+```
 
-## O que difere do hub
+## Estrutura
 
-- `comum/update.ts` e `app/versao.ts`: consulta a última Release de `Bruno1991/Ermita_Acionamento_App` e instala o APK
-  `Acionamento-X.Y.Z.apk`, com esse nome exato. No hub cada módulo é um pacote; aqui é o APK inteiro.
-- `android/.../Ponte.kt`: a mesma `window.FerramentasAndroid`, só com o que este módulo usa, mais `installUpdate`.
-- O build sai em `dist/m/acionamento/`, como no hub, para os testes de tela serem os mesmos.
+- `src/`: só o que é deste app. Tela, botões, temas, PDF, histórico, atualizador e o projeto Android vêm do `kit-campo`
+  (`vendor/`), cuja origem é `../s_HFC_App/kit`: mude lá e rode `pnpm kit:enviar` no hub, nunca em `vendor/` ou `node_modules/`.
+- `app.json`: nome, dono, repositório, pacote Android e `cascaMin` (a versão mínima do hub). A versão é a do `package.json`.
+- O mesmo build roda no hub e no APK separado: `noHub` (`kit-campo/platform`) diz onde está.
+- `android/` é gerado a cada `pnpm apk`: não edite.
 
-Assinatura: variáveis `ERMITA_ACIONAMENTO_*` em `C:\dev\.env`, chave em `C:\dev\.secrets`. **Perder a chave impede atualizar os
-celulares.**
+## Regras
+
+- O hub pode voltar sozinho à versão anterior deste módulo: formato gravado novo tem de ser legível pela anterior.
+- `src/migrar.ts` traz os dados da versão 1.0 (outras chaves e bancos), tudo ou nada, antes de abrir a tela (`src/tela.ts`).
+- `design/*.pdf` tem dados reais de campo: nunca vai para o git.
+
+Assinatura: variáveis `ERMITA_ACIONAMENTO_*` em `C:\dev\.env`, chave em `C:\dev\.secrets`; as publicações usam a chave do hub. **Perder
+a chave impede atualizar os celulares.**

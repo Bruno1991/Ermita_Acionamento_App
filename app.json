@@ -1,0 +1,17 @@
+{
+  "id": "acionamento",
+  "nome": "Acionamento de Manutenção",
+  "descricao": "Acionamento com fotos em PDF e em texto para copiar.",
+  "dono": "Ermita App",
+  "ordem": 2,
+  "cascaMin": "1.0.0",
+  "repo": "Bruno1991/Ermita_Acionamento_App",
+  "porta": 4174,
+  "temaAntigo": "ermita_acionamento",
+  "android": {
+    "pacote": "br.ermita.acionamento",
+    "rotulo": "Acionamento",
+    "apk": "Acionamento",
+    "chave": "ERMITA_ACIONAMENTO"
+  }
+}
