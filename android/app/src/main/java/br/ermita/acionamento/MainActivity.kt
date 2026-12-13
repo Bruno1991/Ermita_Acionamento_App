@@ -185,6 +185,11 @@ class MainActivity : ComponentActivity() {
         updater.resume() // voltou das configurações com "Instalar apps desconhecidos" liberado
     }
 
+    override fun onDestroy() {
+        updater.sair()
+        super.onDestroy()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         webView.saveState(outState)

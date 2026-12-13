@@ -1,8 +1,8 @@
 package br.ermita.acionamento
 
 /**
- * Regras dos arquivos que o app salva, abre e compartilha (o PDF), sem nada do Android (testadas em
- * src/test). Quem monta o PDF é o app web (pdf.ts do módulo); a ponte (Ponte) só grava e entrega.
+ * Regras dos arquivos que o app salva, abre e compartilha (os PDFs dos módulos), sem nada do Android (testadas em
+ * src/test). Quem monta o PDF é o app web; a ponte (Ponte) só grava e entrega.
  */
 object RegrasArquivo {
     /** Prefixo da resposta de sucesso de saveFile (comum/platform.ts, SAVED_PREFIX). */
