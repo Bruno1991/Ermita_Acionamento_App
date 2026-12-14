@@ -21,7 +21,7 @@
   },
   "packageManager": "pnpm@11.9.0",
   "dependencies": {
-    "kit-campo": "file:vendor/kit-campo-1.0.1.tgz",
+    "kit-campo": "file:vendor/kit-campo-1.0.2.tgz",
     "lucide": "^1.76.0",
     "jspdf": "^4.2.1"
   },
@@ -29,7 +29,6 @@
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.6",
-    "fake-indexeddb": "^6.2.9",
     "sharp": "^0.35.5",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
