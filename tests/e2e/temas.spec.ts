@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { APARENCIAS, semAnimacao } from 'kit-campo/e2e';
 
 /**
  * Referência de estilos de cada tema (claro e escuro), como no Ferracine Prod: cores, bordas, biséis, raios e fontes
@@ -8,7 +9,6 @@ import { expect, test, type Page } from '@playwright/test';
  * Mudou de propósito? `pnpm test:e2e temas --update-snapshots` e confira a diferença no git.
  */
 
-const ESTILOS = ['moderno', 'floresta', 'sol-forte', 'win98', 'xp', 'win10'] as const;
 const PROPS = [
   'color',
   'backgroundColor',
@@ -44,48 +44,46 @@ async function estilos(page: Page, alvos: Record<string, string>): Promise<Recor
   );
 }
 
-for (const estilo of ESTILOS) {
-  for (const tema of ['light', 'dark'] as const) {
-    test(`estilos do tema ${estilo} (${tema === 'light' ? 'claro' : 'escuro'}) iguais à referência`, async ({ page }) => {
-      await page.addInitScript(
-        ([dados, estilo, tema]) => {
-          if (sessionStorage.getItem('semeado')) return;
-          sessionStorage.setItem('semeado', '1');
-          localStorage.setItem('ferramentas:acionamento:v1', dados);
-          localStorage.setItem('ferramentas:estilo', estilo);
-          localStorage.setItem('ferramentas:theme', tema);
-        },
-        [DADOS, estilo, tema] as const,
-      );
-      await page.goto('/');
-      await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; }' });
-      await expect(page.locator('#ocorrencia')).toBeVisible();
-      const r: Record<string, unknown> = {};
-      r.painel = await estilos(page, {
-        body: 'body',
-        barra: '.barra-app',
-        botaoTopo: '#historico-toggle',
-        card: '#app .card',
-        tituloCard: '#app .card h2',
-        escolhaMarcada: '[data-valor="Poste"]',
-        escolhaLivre: '[data-valor="Isolador"]',
-        campo: '#ocorrencia',
-        tirarFoto: '#app button.border-dashed',
-        finalizar: '#btn-finalizar',
-        limpar: '#btn-limpar',
-        copiar: '#btn-copiar',
-        rodape: 'footer',
-      });
-      await page.locator('#historico-toggle').click();
-      r.janela = await estilos(page, {
-        janela: '.janela',
-        titulo: '.janela-titulo',
-        fechar: '.btn-fechar',
-        baixar: '[role="dialog"] .btn-primary',
-        excluir: '[role="dialog"] .btn-perigo',
-        rodape: '.janela-rodape',
-      });
-      expect(JSON.stringify(r, null, 1)).toMatchSnapshot(`${estilo}-${tema}.json`);
+for (const { estilo, tema, nome } of APARENCIAS) {
+  test(`estilos do tema ${nome} iguais à referência`, async ({ page }) => {
+    await page.addInitScript(
+      ([dados, estilo, tema]) => {
+        if (sessionStorage.getItem('semeado')) return;
+        sessionStorage.setItem('semeado', '1');
+        localStorage.setItem('ferramentas:acionamento:v1', dados);
+        localStorage.setItem('ferramentas:estilo', estilo);
+        localStorage.setItem('ferramentas:theme', tema);
+      },
+      [DADOS, estilo, tema] as const,
+    );
+    await page.goto('/');
+    await semAnimacao(page);
+    await expect(page.locator('#ocorrencia')).toBeVisible();
+    const r: Record<string, unknown> = {};
+    r.painel = await estilos(page, {
+      body: 'body',
+      barra: '.barra-app',
+      botaoTopo: '#historico-toggle',
+      card: '#app .card',
+      tituloCard: '#app .card h2',
+      escolhaMarcada: '[data-valor="Poste"]',
+      escolhaLivre: '[data-valor="Isolador"]',
+      campo: '#ocorrencia',
+      tirarFoto: '#app button.border-dashed',
+      finalizar: '#btn-finalizar',
+      limpar: '#btn-limpar',
+      copiar: '#btn-copiar',
+      rodape: 'footer',
     });
-  }
+    await page.locator('#historico-toggle').click();
+    r.janela = await estilos(page, {
+      janela: '.janela',
+      titulo: '.janela-titulo',
+      fechar: '.btn-fechar',
+      baixar: '[role="dialog"] .btn-primary',
+      excluir: '[role="dialog"] .btn-perigo',
+      rodape: '.janela-rodape',
+    });
+    expect(JSON.stringify(r, null, 1)).toMatchSnapshot(`${estilo}-${tema}.json`);
+  });
 }
