@@ -1,6 +1,4 @@
 import { Cable, ChevronDown, CircleCheck, CircleMinus, CircleX, ClipboardList, FileText, type IconNode, ListChecks, TriangleAlert, Wrench } from 'lucide';
-import { dataHoraBR } from 'kit-campo/texto';
-import { ocorrenciaLabel } from './domain/format';
 import {
   ACESSOS,
   BITOLAS,
@@ -20,7 +18,7 @@ import { camposFaltando } from './domain/validacao';
 import { acoesFormulario } from 'kit-campo/acoes';
 import type { TelaProps } from 'kit-campo/app-registros';
 import { copiarTexto } from 'kit-campo/copiar';
-import { BTN_CHOICE, BTN_LINK, byId, CALLOUT, ESCOLHA_NAO, ESCOLHA_OFF, ESCOLHA_ON, gradeBotoes, h, icon, marcarFaltando, PAINEL, secao } from 'kit-campo/dom';
+import { BTN_CHOICE, BTN_LINK, byId, ESCOLHA_NAO, gradeBotoes, h, icon, marcarEscolha, marcarFaltando, PAINEL, secao } from 'kit-campo/dom';
 import { showToast } from 'kit-campo/feedback';
 
 type ChaveEscolha = 'acesso' | 'redePrimaria' | 'redeSecundaria' | 'bitola';
@@ -82,13 +80,7 @@ export function acionamentoScreen(p: TelaProps<Acionamento>): HTMLElement {
   /** Botões de um grupo de escolha: `aoTocar` muda o estado, `marcado` diz o que pintar. */
   function opcoes(nome: string, lista: readonly Opcao[], marcado: (valor: string) => boolean, aoTocar: (valor: string) => void): HTMLButtonElement[] {
     const pintar = () => {
-      for (const [i, o] of lista.entries()) {
-        const on = marcado(o.valor);
-        const b = botoes[i]!;
-        b.setAttribute('aria-pressed', String(on));
-        for (const c of (o.marcada ?? ESCOLHA_ON).split(' ')) b.classList.toggle(c, on);
-        for (const c of ESCOLHA_OFF.split(' ')) b.classList.toggle(c, !on);
-      }
+      for (const [i, o] of lista.entries()) marcarEscolha(botoes[i]!, marcado(o.valor), o.marcada);
     };
     const botoes = lista.map((o) =>
       h(
@@ -209,12 +201,6 @@ export function acionamentoScreen(p: TelaProps<Acionamento>): HTMLElement {
   const form = h(
     'form',
     { id: 'f', class: 'space-y-6', autocomplete: 'off', novalidate: true, onSubmit: (e) => e.preventDefault() },
-    p.reaberta &&
-      h(
-        'div',
-        { class: CALLOUT.warning, role: 'status', 'data-testid': 'corrigindo' },
-        `Corrigindo o acionamento da ocorrência ${ocorrenciaLabel(p.reaberta.dados.ocorrencia)} (finalizado em ${dataHoraBR(new Date(p.reaberta.finalizadoEm))}). Toque em "Finalizar acionamento" para guardar a correção, ou em "Limpar" para descartá-la.`,
-      ),
     secao('Tipo de caso', TriangleAlert, varias('caso', 'casos', CASOS, { 'aria-label': 'Tipo de caso' }), h('p', { class: DICA }, 'Pode marcar mais de um.')),
     secao('Em todos os casos confirmar', ListChecks, h('div', { id: 'perguntas', class: 'space-y-4' }, perguntas())),
     secao(

@@ -50,6 +50,21 @@ test('Finalizar: confere os obrigatórios, guarda no histórico e o formulário 
   await expect(registros(page)).not.toContainText('PDF não baixado');
 });
 
+test('Finalizar com fotos ainda sendo guardadas: espera e nenhuma se perde', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = window.createImageBitmap.bind(window) as (b: ImageBitmapSource, o?: ImageBitmapOptions) => Promise<ImageBitmap>;
+    window.createImageBitmap = (async (b: ImageBitmapSource, o?: ImageBitmapOptions) => {
+      await new Promise((r) => setTimeout(r, 200)); // celular lento
+      return original(b, o);
+    }) as typeof window.createImageBitmap;
+  });
+  await page.goto('/');
+  await obrigatorios(page, '777');
+  await page.locator('#fotoGaleria').setInputFiles(Array.from({ length: 8 }, (_, i) => ({ name: `${i}.jpg`, mimeType: 'image/jpeg', buffer: JPG })));
+  await page.locator('#btn-finalizar').dispatchEvent('click');
+  await expect(registros(page)).toContainText('8 fotos');
+});
+
 test('Editar: volta ao formulário com as fotos; Limpar descarta a correção e Finalizar substitui o original', async ({ page }) => {
   await page.goto('/');
   await obrigatorios(page, '111');

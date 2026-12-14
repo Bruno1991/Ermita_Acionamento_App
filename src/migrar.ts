@@ -3,7 +3,8 @@ import { type FotoGravada, GRUPO_ATUAL, importarFotos } from 'kit-campo/fotos';
 import { STORAGE_KEY } from './storage';
 
 /**
- * Traz o que a versão 1.0 gravou (formulário, histórico, fotos, tema): ela usava outras chaves e outros bancos. O
+ * Traz o que a versão 1.0 gravou (formulário, histórico, fotos): ela usava outras chaves e outros bancos. O tema é o
+ * `temaAntigo` do app.json, lido antes de a página aparecer. O
  * formato do estado é o mesmo, só com o número do WhatsApp a mais, que a leitura descarta.
  *
  * Tudo ou nada: qualquer falha lança erro com o antigo intacto, e main.ts pergunta antes de abrir o app sem ele. O
@@ -26,13 +27,6 @@ export async function migrar(): Promise<void> {
 
   if (fotos) await importarFotos(fotos.map((f) => ({ ...f, grupo: f.grupo ?? GRUPO_ATUAL })));
   if (estado) localStorage.setItem(STORAGE_KEY, estado);
-  const estilo = localStorage.getItem(`${ANTIGAS}estilo`);
-  if (estilo && estilo !== 'original') localStorage.setItem('ferramentas:estilo', estilo); // "original" não existe mais
-  const tema = localStorage.getItem(`${ANTIGAS}theme`);
-  if (tema) {
-    localStorage.setItem('ferramentas:theme', tema);
-    document.documentElement.dataset.theme = tema; // o <head> já leu o tema antes
-  }
   localStorage.setItem(FEITO, '1');
 
   for (const k of Object.keys(localStorage)) if (k.startsWith(ANTIGAS)) localStorage.removeItem(k);
