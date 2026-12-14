@@ -15,7 +15,7 @@ Para mandar pelo WhatsApp, finalize e toque em **Compartilhar** (PDF com as foto
 
 Quem atualiza da versão 1.0 continua com o formulário, o histórico e as fotos que já tinha.
 
-No topo há só três botões: **histórico**, **tema** (seis) e **claro/escuro**. No fim do formulário:
+No topo há só três botões: **histórico**, **tema** (cinco) e **claro/escuro** (some no tema Windows XP, que só tem o claro). No fim do formulário:
 
 - **Finalizar:** confere o que falta, guarda no histórico e abre a janela com Baixar PDF, Abrir PDF, Compartilhar,
   Editar e Excluir. O histórico guarda os 10 últimos.
