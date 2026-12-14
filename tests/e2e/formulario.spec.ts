@@ -145,11 +145,11 @@ test('tema: a escolha vale na hora e continua ao reabrir', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-estilo', 'moderno');
   await page.getByRole('button', { name: 'Escolher o tema' }).click();
-  await page.locator('[data-estilo-opcao="win98"]').click();
-  await expect(page.locator('html')).toHaveAttribute('data-estilo', 'win98');
+  await page.locator('[data-estilo-opcao="win10"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-estilo', 'win10');
   await page.getByRole('button', { name: 'Usar tema escuro' }).click();
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-estilo', 'win98');
+  await expect(page.locator('html')).toHaveAttribute('data-estilo', 'win10');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 

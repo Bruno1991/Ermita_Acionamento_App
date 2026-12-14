@@ -14,7 +14,7 @@ async function semear(page: Page): Promise<void> {
     const estado = (ocorrencia: string) => JSON.stringify({ versao: 1, rascunho: dados(ocorrencia), historico: [registro], reaberta: null });
     localStorage.setItem('ermita_acionamento:v1', estado('velho'));
     localStorage.setItem('ermita_acionamento:v1:seq', '3');
-    localStorage.setItem('ermita_acionamento:estilo', 'xp');
+    localStorage.setItem('ermita_acionamento:estilo', 'win10');
     localStorage.setItem('ermita_acionamento:theme', 'dark');
     const gravar = (banco: string, versao: number, criar: (db: IDBDatabase) => IDBObjectStore, por: (l: IDBObjectStore) => void) =>
       new Promise<void>((ok) => {
@@ -45,7 +45,7 @@ test('atualizar da versão 1.0: formulário, histórico, fotos e tema continuam 
   await semear(page);
   await page.goto('/');
   await expect(page.locator('#ocorrencia')).toHaveValue('222');
-  await expect(page.locator('html')).toHaveAttribute('data-estilo', 'xp');
+  await expect(page.locator('html')).toHaveAttribute('data-estilo', 'win10');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   const grupos = () =>
     page.evaluate(
