@@ -146,7 +146,12 @@ test('APK: Baixar, Abrir e Compartilhar entregam o PDF ao Android', async ({ pag
   await page.goto('/');
   await obrigatorios(page, '444');
   await page.locator('#btn-finalizar').click();
-  for (const nome of ['Baixar PDF', 'Abrir PDF', 'Compartilhar']) await registros(page).getByRole('button', { name: nome }).click();
+  // Uma entrega por vez: com o PDF ainda sendo montado, outro toque no mesmo item é ignorado de propósito (toque duplo).
+  const entregues = () => page.evaluate(() => (window as unknown as { __pdf: unknown[] }).__pdf.length);
+  for (const [i, nome] of ['Baixar PDF', 'Abrir PDF', 'Compartilhar'].entries()) {
+    await registros(page).getByRole('button', { name: nome }).click();
+    await expect.poll(entregues).toBe(i + 1);
+  }
   await expect(page.locator('.balao', { hasText: 'Salvo em Downloads: Acionamento (1).pdf' })).toBeVisible();
   await expect(registros(page)).not.toContainText('PDF não baixado');
   const chamadas = await page.evaluate(() => (window as unknown as { __pdf: [string, string, string][] }).__pdf);
