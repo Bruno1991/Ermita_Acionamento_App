@@ -31,8 +31,8 @@ pnpm release "o que mudou"            # sobe a versão, confere, commit, push e 
 - O hub pode voltar sozinho à versão anterior deste módulo: formato gravado novo tem de ser legível pela anterior.
 - `src/migrar.ts` traz os dados da versão 1.0 (outras chaves e bancos), tudo ou nada, antes de abrir a tela (`src/tela.ts`).
 - `design/*.pdf` tem dados reais de campo: nunca vai para o git.
-- No hub, com a Folha usada antes, aparece "Usar dados da Folha" (`src/domain/folha.ts`, lê `kit-campo/turno`): preenche só o
-  vazio com a equipe, o número da ocorrência mais recente e a UTM dela no endereço. Fora do hub o botão não existe.
+- No hub (`kit-campo/turno`), a equipe vem do cabeçalho da Folha e, acima do número da ocorrência, a lista das ocorrências
+  da Folha (`campoOcorrencia`, do kit) preenche o número e a UTM no endereço; OS sem número traz só a UTM. Fora do hub não há lista.
 
 Assinatura: variáveis `ERMITA_ACIONAMENTO_*` em `C:\dev\.env`, chave em `C:\dev\.secrets`; as publicações usam a chave do hub. **Perder
 a chave impede atualizar os celulares.**
