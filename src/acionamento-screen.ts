@@ -1,4 +1,4 @@
-import { Cable, ChevronDown, CircleCheck, CircleMinus, CircleX, ClipboardList, FileText, type IconNode, ListChecks, TriangleAlert, Wrench } from 'lucide';
+import { Cable, ChevronDown, CircleCheck, ClipboardPaste, CircleMinus, CircleX, ClipboardList, FileText, type IconNode, ListChecks, TriangleAlert, Wrench } from 'lucide';
 import {
   ACESSOS,
   BITOLAS,
@@ -13,13 +13,15 @@ import {
   type Acionamento,
   type Escolha,
 } from './domain/formulario';
+import { folhaServe, usarFolha } from './domain/folha';
 import { montarMensagem } from './domain/mensagem';
 import { camposFaltando } from './domain/validacao';
 import { acoesFormulario } from 'kit-campo/acoes';
 import type { TelaProps } from 'kit-campo/app-registros';
 import { copiarTexto } from 'kit-campo/copiar';
-import { BTN_CHOICE, BTN_LINK, byId, ESCOLHA_NAO, gradeBotoes, h, icon, marcarEscolha, marcarFaltando, PAINEL, secao } from 'kit-campo/dom';
+import { BTN_CHOICE, BTN_LINK, btn, byId, ESCOLHA_NAO, gradeBotoes, h, icon, marcarEscolha, marcarFaltando, PAINEL, secao } from 'kit-campo/dom';
 import { showToast } from 'kit-campo/feedback';
+import { lerTurno } from 'kit-campo/turno';
 
 type ChaveEscolha = 'acesso' | 'redePrimaria' | 'redeSecundaria' | 'bitola';
 type ChaveTexto = 'ocorrencia' | 'equipe' | 'endereco' | 'identificado' | 'servico' | 'material';
@@ -52,6 +54,8 @@ export function acionamentoScreen(p: TelaProps<Acionamento>): HTMLElement {
   const a: Acionamento = structuredClone(p.inicial);
   /** Campos "Outro" e quando cada um aparece. */
   const outros: { el: HTMLElement; visivel: () => boolean }[] = [];
+  /** Campos de texto, para o "Usar dados da Folha" mostrar o que preencheu. */
+  const textos: Partial<Record<ChaveTexto, HTMLInputElement | HTMLTextAreaElement>> = {};
   const previa = h('pre', { id: 'preview', class: `${PAINEL} p-4 text-sm text-fg whitespace-pre-wrap break-words font-sans` });
 
   function atualizar(): void {
@@ -143,6 +147,7 @@ export function acionamentoScreen(p: TelaProps<Acionamento>): HTMLElement {
   function texto(chave: ChaveTexto, attrs: Record<string, string> = {}, longo = false): HTMLInputElement | HTMLTextAreaElement {
     const el = longo ? h('textarea', { id: chave, class: 'field', ...attrs }) : h('input', { type: 'text', id: chave, class: 'field', ...attrs });
     el.value = a[chave];
+    textos[chave] = el;
     el.addEventListener('input', () => {
       a[chave] = el.value;
       mudou();
@@ -196,6 +201,29 @@ export function acionamentoScreen(p: TelaProps<Acionamento>): HTMLElement {
     return false;
   }
 
+  /** Só no hub, com a Folha aberta antes: preenche o que está vazio com a equipe e a ocorrência do turno. */
+  function botaoFolha(): HTMLElement[] {
+    if (!folhaServe(lerTurno())) return [];
+    const usar = (): void => {
+      const turno = lerTurno();
+      if (!turno) return;
+      const { a: novo, usados } = usarFolha(a, turno);
+      if (!usados.length) {
+        showToast('Nada a preencher: esses campos já estão preenchidos ou a Folha não tem ocorrência.', 'info');
+        return;
+      }
+      Object.assign(a, novo);
+      for (const [chave, el] of Object.entries(textos)) {
+        if (el.value === a[chave as ChaveTexto]) continue;
+        el.value = a[chave as ChaveTexto];
+        el.dispatchEvent(new Event('change')); // tira a marca de campo faltando
+      }
+      mudou();
+      showToast(`Da Folha: ${usados.join(', ')}.`, 'success');
+    };
+    return [h('button', { type: 'button', id: 'btn-usar-folha', class: `${btn('outline')} w-full`, onClick: usar }, icon(ClipboardPaste, 'w-5 h-5'), 'Usar dados da Folha')];
+  }
+
   // --- Formulário ----------------------------------------------------------------------------------------------
 
   const form = h(
@@ -206,6 +234,7 @@ export function acionamentoScreen(p: TelaProps<Acionamento>): HTMLElement {
     secao(
       'Dados do serviço',
       ClipboardList,
+      ...botaoFolha(),
       campo('Número da Ocorrência *', texto('ocorrencia', { inputmode: 'numeric', 'aria-required': 'true' })),
       campo('Equipe *', texto('equipe', { 'aria-required': 'true' })),
       campo('Endereço do local do serviço / como chegar lá *', texto('endereco', { 'aria-required': 'true' }, true)),
