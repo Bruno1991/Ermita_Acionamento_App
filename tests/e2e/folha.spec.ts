@@ -84,6 +84,45 @@ test('a equipe digitada não é trocada pela da Folha', async ({ page }) => {
   await expect(page.locator('#equipe')).toHaveValue('OUTRA');
 });
 
+test('escolher uma S/N não apaga o número já digitado', async ({ page }) => {
+  await ponte(page);
+  await comTurno(page);
+  await page.goto('/');
+  await page.locator('#ocorrencia').fill('777');
+  await page.locator('#ocorrencia-folha').selectOption({ label: 'S/N · 20L 667392 8737664' });
+  await expect(page.locator('#ocorrencia')).toHaveValue('777');
+  await expect(page.locator('#endereco')).toHaveValue('20L 667392 8737664');
+});
+
+test('trocar o número por um que não está na lista tira a UTM da ocorrência anterior', async ({ page }) => {
+  await ponte(page);
+  await comTurno(page);
+  await page.goto('/');
+  await page.locator('#endereco').fill('Rua X');
+  await page.locator('#ocorrencia').fill('2026123');
+  await expect(page.locator('#endereco')).toHaveValue('Rua X\n20L 621329 8702724');
+  await page.locator('#ocorrencia').fill('2026124');
+  await expect(page.locator('#ocorrencia-folha')).toHaveValue('');
+  await expect(page.locator('#endereco')).toHaveValue('Rua X');
+});
+
+test('digitar e apagar num acionamento novo não trava o Editar do histórico (a equipe da Folha não conta)', async ({ page }) => {
+  await ponte(page);
+  await comTurno(page);
+  await page.goto('/');
+  await page.locator('#ocorrencia').fill('111');
+  await page.locator('#endereco').fill('Linha 45');
+  await page.locator('[data-grupo="acesso"][data-valor="Fácil acesso"]').click();
+  await page.locator('#btn-finalizar').click();
+  await page.getByRole('button', { name: 'Fechar' }).last().click();
+  await page.locator('#ocorrencia').fill('9');
+  await page.locator('#ocorrencia').fill('');
+  await page.getByRole('button', { name: 'Últimos acionamentos' }).click();
+  await page.getByRole('dialog').getByTestId('registro').getByRole('button', { name: 'Editar' }).click();
+  await page.getByRole('button', { name: 'Editar acionamento' }).click();
+  await expect(page.locator('#ocorrencia')).toHaveValue('111');
+});
+
 test('fora do hub não há lista nem equipe da Folha', async ({ page }) => {
   await comTurno(page);
   await page.goto('/');

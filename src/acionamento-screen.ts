@@ -57,7 +57,7 @@ export function acionamentoScreen(p: TelaProps<Acionamento>): HTMLElement {
   const outros: { el: HTMLElement; visivel: () => boolean }[] = [];
   // No hub, um acionamento novo recebe a equipe do cabeçalho da Folha (gravada junto com a próxima alteração).
   const turno = lerTurno();
-  a.equipe = equipeAoAbrir(turno, p.reaberta === null && estaVazio(a)) ?? a.equipe;
+  a.equipe = equipeAoAbrir(turno, p.reaberta === null && estaVazio(a) && !a.equipe.trim()) ?? a.equipe;
   const previa = h('pre', { id: 'preview', class: `${PAINEL} p-4 text-sm text-fg whitespace-pre-wrap break-words font-sans` });
 
   function atualizar(): void {

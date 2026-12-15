@@ -117,6 +117,11 @@ describe('finalizar, editar e limpar', () => {
     expect(estaVazio(d.rascunho)).toBe(true);
   });
 
+  it('só a equipe (no hub ela vem sozinha da Folha) não faz o formulário estar em uso', () => {
+    expect(estaVazio({ ...acionamentoVazio(), equipe: 'CACPL84' })).toBe(true);
+    expect(estaVazio({ ...acionamentoVazio(), ocorrencia: '1' })).toBe(false);
+  });
+
   it(`histórico cheio (${HISTORICO_KEPT}): o mais antigo sai, e as fotos dele são devolvidas para apagar`, () => {
     const d: AppData = { ...emptyData(), historico: Array.from({ length: HISTORICO_KEPT }, (_, i) => registro(`r${i}`, `2026-12-${String(10 - i).padStart(2, '0')}`)) };
     const sai = saiAoFinalizar(d);
