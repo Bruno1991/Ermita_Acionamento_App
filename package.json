@@ -1,7 +1,7 @@
 {
   "name": "ermita-acionamento",
   "private": true,
-  "version": "1.1.5",
+  "version": "1.1.6",
   "description": "Acionamento de Manutenção: Acionamento com fotos em PDF e em texto para copiar.",
   "type": "module",
   "scripts": {
@@ -21,7 +21,7 @@
   },
   "packageManager": "pnpm@11.9.0",
   "dependencies": {
-    "kit-campo": "file:vendor/kit-campo-1.0.8.tgz",
+    "kit-campo": "file:vendor/kit-campo-1.0.10.tgz",
     "lucide": "^1.76.0",
     "jspdf": "^4.2.1"
   },

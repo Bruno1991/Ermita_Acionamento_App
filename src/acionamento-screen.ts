@@ -197,7 +197,9 @@ export function acionamentoScreen(p: TelaProps<Acionamento>): HTMLElement {
     for (const id of faltam) marcarFaltando(byId(id));
     const primeiro = faltam[0];
     if (!primeiro) return true;
-    byId(primeiro).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // O número da ocorrência fica escondido até escolher "Outro" na lista da Folha: rola até o bloco dele.
+    const alvo = byId(primeiro);
+    (alvo.classList.contains('hidden') ? alvo.parentElement! : alvo).scrollIntoView({ behavior: 'smooth', block: 'center' });
     showToast('Preencha os campos obrigatórios (*)', 'warning');
     return false;
   }
