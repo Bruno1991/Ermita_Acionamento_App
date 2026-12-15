@@ -97,5 +97,5 @@ export function naOrdem(lista: readonly string[], marcados: readonly string[]): 
 
 /** Nada preenchido. */
 export function estaVazio(a: Acionamento): boolean {
-  return JSON.stringify({ ...a, equipe: '' }) === JSON.stringify(acionamentoVazio());
+  return JSON.stringify(a) === JSON.stringify(acionamentoVazio());
 }

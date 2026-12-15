@@ -74,11 +74,11 @@ test('Editar: volta ao formulário com as fotos; Limpar descarta a correção e 
   await page.getByRole('button', { name: 'Fechar' }).last().click();
 
   // Com o formulário preenchido, Editar fica desativado.
-  await page.locator('#ocorrencia').fill('222');
+  await page.locator('#equipe').fill('rascunho');
   await page.getByRole('button', { name: 'Últimos acionamentos' }).click();
   await expect(registros(page).getByRole('button', { name: 'Editar' })).toBeDisabled();
   await page.getByRole('button', { name: 'Fechar' }).last().click();
-  await page.locator('#ocorrencia').fill('');
+  await page.locator('#equipe').fill('');
 
   await page.getByRole('button', { name: 'Últimos acionamentos' }).click();
   await registros(page).getByRole('button', { name: 'Editar' }).click();

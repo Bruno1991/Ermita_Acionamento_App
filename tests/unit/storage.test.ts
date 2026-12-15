@@ -117,9 +117,8 @@ describe('finalizar, editar e limpar', () => {
     expect(estaVazio(d.rascunho)).toBe(true);
   });
 
-  it('só a equipe (no hub ela vem sozinha da Folha) não faz o formulário estar em uso', () => {
-    expect(estaVazio({ ...acionamentoVazio(), equipe: 'CACPL84' })).toBe(true);
-    expect(estaVazio({ ...acionamentoVazio(), ocorrencia: '1' })).toBe(false);
+  it('a equipe digitada faz o formulário estar em uso (a que vem da Folha é tirada antes, em FORMULARIO)', () => {
+    expect(estaVazio({ ...acionamentoVazio(), equipe: 'CACPL84' })).toBe(false);
   });
 
   it(`histórico cheio (${HISTORICO_KEPT}): o mais antigo sai, e as fotos dele são devolvidas para apagar`, () => {

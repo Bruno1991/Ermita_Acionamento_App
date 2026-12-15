@@ -1,5 +1,6 @@
 import { type Esquema, texto } from 'kit-campo/esquema';
 import { criarRegistros, type Formulario } from 'kit-campo/registros';
+import { semEquipeDaFolha } from 'kit-campo/turno';
 import { ACESSOS, type Acionamento, acionamentoVazio, BITOLAS, CASOS, COMUNICACOES, type Escolha, estaVazio, naOrdem, OUTRO, PERGUNTAS, REDES_PRIMARIAS, REDES_SECUNDARIAS, type Resposta, RESPOSTAS } from './domain/formulario';
 
 export const STORAGE_KEY = 'ferramentas:acionamento:v1';
@@ -36,5 +37,6 @@ const ACIONAMENTO: Esquema<Acionamento> = {
   material: texto,
 };
 
-export const FORMULARIO: Formulario<Acionamento> = { esquema: ACIONAMENTO, vazio: acionamentoVazio, estaVazio };
+// Em uso (Editar do histórico, Finalizar): a equipe que veio sozinha da Folha não conta.
+export const FORMULARIO: Formulario<Acionamento> = { esquema: ACIONAMENTO, vazio: acionamentoVazio, estaVazio: (a) => estaVazio(semEquipeDaFolha(a)) };
 export const registros = criarRegistros(STORAGE_KEY, FORMULARIO);
