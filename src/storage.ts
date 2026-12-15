@@ -1,6 +1,6 @@
 import { type Esquema, texto } from 'kit-campo/esquema';
 import { criarRegistros, type Formulario } from 'kit-campo/registros';
-import { semEquipeDaFolha } from 'kit-campo/turno';
+import { lerEquipeDaFolha, semEquipeDaFolha } from 'kit-campo/turno';
 import { ACESSOS, type Acionamento, acionamentoVazio, BITOLAS, CASOS, COMUNICACOES, type Escolha, estaVazio, naOrdem, OUTRO, PERGUNTAS, REDES_PRIMARIAS, REDES_SECUNDARIAS, type Resposta, RESPOSTAS } from './domain/formulario';
 
 export const STORAGE_KEY = 'ferramentas:acionamento:v1';
@@ -35,6 +35,7 @@ const ACIONAMENTO: Esquema<Acionamento> = {
   identificado: texto,
   servico: texto,
   material: texto,
+  equipeDaFolha: lerEquipeDaFolha,
 };
 
 // Em uso (Editar do histórico, Finalizar): a equipe que veio sozinha da Folha não conta.

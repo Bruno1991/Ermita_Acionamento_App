@@ -22,7 +22,7 @@ import { copiarTexto } from 'kit-campo/copiar';
 import { BTN_CHOICE, BTN_LINK, byId, ESCOLHA_NAO, gradeBotoes, h, icon, marcarEscolha, marcarFaltando, PAINEL, secao } from 'kit-campo/dom';
 import { showToast } from 'kit-campo/feedback';
 import { campoOcorrencia } from 'kit-campo/ocorrencia';
-import { equipeAoAbrir, lerTurno } from 'kit-campo/turno';
+import { lerTurno, receberEquipe } from 'kit-campo/turno';
 
 type ChaveEscolha = 'acesso' | 'redePrimaria' | 'redeSecundaria' | 'bitola';
 type ChaveTexto = 'ocorrencia' | 'equipe' | 'endereco' | 'identificado' | 'servico' | 'material';
@@ -57,7 +57,7 @@ export function acionamentoScreen(p: TelaProps<Acionamento>): HTMLElement {
   const outros: { el: HTMLElement; visivel: () => boolean }[] = [];
   // No hub, um acionamento novo recebe a equipe do cabeçalho da Folha (gravada junto com a próxima alteração).
   const turno = lerTurno();
-  a.equipe = equipeAoAbrir(turno, p.reaberta === null && estaVazio(a)) ?? a.equipe;
+  receberEquipe(a, p.reaberta === null, estaVazio, turno);
   const previa = h('pre', { id: 'preview', class: `${PAINEL} p-4 text-sm text-fg whitespace-pre-wrap break-words font-sans` });
 
   function atualizar(): void {

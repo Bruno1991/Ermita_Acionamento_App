@@ -63,6 +63,8 @@ export interface Acionamento {
   identificado: string;
   servico: string;
   material: string;
+  /** A equipe que veio sozinha da Folha, no hub (kit-campo/turno); fica de fora se não veio. */
+  equipeDaFolha?: string;
 }
 
 const escolhaVazia = (): Escolha => ({ opcao: '', outro: '' });

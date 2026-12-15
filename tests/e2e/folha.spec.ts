@@ -123,6 +123,23 @@ test('digitar e apagar num acionamento novo não trava o Editar do histórico (a
   await expect(page.locator('#ocorrencia')).toHaveValue('111');
 });
 
+test('turno novo com outra equipe: o acionamento vazio recebe a equipe nova (a antiga não fica presa)', async ({ page }) => {
+  await ponte(page);
+  await comTurno(page);
+  await page.goto('/');
+  await page.locator('#ocorrencia').fill('1');
+  await page.locator('#ocorrencia').fill('');
+  await expect(page.locator('#equipe')).toHaveValue('CACPL84');
+  await page.addInitScript((t) => localStorage.setItem('ferramentas:turno', t), JSON.stringify({ ...TURNO, equipe: 'CACPL99' }));
+  await page.reload();
+  await expect(page.locator('#equipe')).toHaveValue('CACPL99');
+  // Com algo digitado, a equipe que já estava fica (é a daquele acionamento).
+  await page.locator('#ocorrencia').fill('42');
+  await page.addInitScript((t) => localStorage.setItem('ferramentas:turno', t), JSON.stringify({ ...TURNO, equipe: 'CACPL11' }));
+  await page.reload();
+  await expect(page.locator('#equipe')).toHaveValue('CACPL99');
+});
+
 test('fora do hub não há lista nem equipe da Folha', async ({ page }) => {
   await comTurno(page);
   await page.goto('/');
