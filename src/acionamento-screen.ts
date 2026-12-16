@@ -23,7 +23,7 @@ import { copiarTexto } from 'kit-campo/copiar';
 import { BTN_CHOICE, BTN_CHOICE_VARIAS, BTN_LINK, byId, ESCOLHA_NAO, gradeBotoes, h, icon, marcarEscolha, PAINEL, secao } from 'kit-campo/dom';
 import { avisarFaltando } from 'kit-campo/feedback';
 import { listaComOutro } from 'kit-campo/lista-outro';
-import { campoOcorrencia } from 'kit-campo/ocorrencia';
+import { campoOcorrencia, campoRotulado } from 'kit-campo/ocorrencia';
 import { lerTurno, receberEquipe } from 'kit-campo/turno';
 
 type ChaveEscolha = 'acesso' | 'redePrimaria' | 'redeSecundaria' | 'bitola';
@@ -166,9 +166,6 @@ export function acionamentoScreen(p: TelaProps<Acionamento>): HTMLElement {
 
   const tituloGrupo = (id: string, titulo: string) => h('p', { class: 'lbl', id }, titulo);
 
-  /** Campo com o rótulo em cima (e, embaixo, o que vier junto). */
-  const campo = (titulo: string, el: HTMLElement, ...resto: HTMLElement[]) => h('div', { class: 'flex flex-col gap-2' }, h('label', { class: 'lbl', for: el.id }, titulo), el, ...resto);
-
   function texto(chave: ChaveTexto, attrs: Record<string, string> = {}, longo = false): HTMLInputElement | HTMLTextAreaElement {
     const el = longo ? h('textarea', { id: chave, class: 'field', ...attrs }) : h('input', { type: 'text', id: chave, class: 'field', ...attrs });
     el.value = a[chave];
@@ -188,7 +185,7 @@ export function acionamentoScreen(p: TelaProps<Acionamento>): HTMLElement {
       a.bitola = { ...a.bitola, opcao: escolha.outro() ? OUTRO : escolha.lista.value };
       mudou();
     });
-    return campo('BITOLA da rede primária identificada no local', escolha.lista, outro);
+    return campoRotulado('BITOLA da rede primária identificada no local', escolha.lista, outro);
   }
 
   function perguntas(): HTMLElement[] {
@@ -230,8 +227,8 @@ export function acionamentoScreen(p: TelaProps<Acionamento>): HTMLElement {
       'Dados do serviço',
       ClipboardList,
       campoOcorrencia('Número da Ocorrência *', { numero: ocorrencia, endereco }, turno),
-      campo('Equipe *', texto('equipe', { 'aria-required': 'true' })),
-      campo('Endereço do local do serviço / como chegar lá *', endereco),
+      campoRotulado('Equipe *', texto('equipe', { 'aria-required': 'true' })),
+      campoRotulado('Endereço do local do serviço / como chegar lá *', endereco),
       acesso(),
       h(
         'div',
@@ -250,9 +247,9 @@ export function acionamentoScreen(p: TelaProps<Acionamento>): HTMLElement {
     secao(
       'Serviço',
       Wrench,
-      campo('O que foi identificado em campo', texto('identificado', {}, true)),
-      campo('O que é pra ser feito (SERVIÇO)', texto('servico', {}, true)),
-      campo('Material necessário', texto('material', {}, true)),
+      campoRotulado('O que foi identificado em campo', texto('identificado', {}, true)),
+      campoRotulado('O que é pra ser feito (SERVIÇO)', texto('servico', {}, true)),
+      campoRotulado('Material necessário', texto('material', {}, true)),
     ),
     secao(
       'Texto do acionamento',

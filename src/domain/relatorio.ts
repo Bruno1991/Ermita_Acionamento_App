@@ -1,5 +1,5 @@
 import type { Linha } from 'kit-campo/pdf-base';
-import { dataArquivo, numeroOuSN } from 'kit-campo/texto';
+import { dataArquivo, maiusculas, numeroOuSN } from 'kit-campo/texto';
 
 import { CASOS, COMUNICACOES, naOrdem, PERGUNTAS, valorEscolha, valorVarias, type Acionamento, type Resposta } from './formulario';
 
@@ -12,7 +12,7 @@ import { CASOS, COMUNICACOES, naOrdem, PERGUNTAS, valorEscolha, valorVarias, typ
 const VAZIO = '—';
 
 /** Resposta no PDF: em maiúsculas (como no modelo), sem espaços nas pontas; vazia vira travessão. */
-const resposta = (s: string): string => s.trim().toLocaleUpperCase('pt-BR') || VAZIO;
+const resposta = (s: string): string => maiusculas(s, VAZIO);
 
 /** Rótulo de cada tipo de caso no modelo (a grafia do modelo, que não é a da tela), na ordem do PDF. */
 const CASOS_PDF: readonly [(typeof CASOS)[number], string][] = [
@@ -59,5 +59,5 @@ export function nomeArquivoPdf(finalizadoEm: string): string {
 
 /** Rodapé de toda folha: identifica a folha solta pela ocorrência (sem número: S/N). */
 export function rodapeRelatorio(a: Acionamento): string {
-  return `ACIONAMENTO DE MANUTENÇÃO · OCORRÊNCIA ${numeroOuSN(a.ocorrencia).toLocaleUpperCase('pt-BR')}`;
+  return `ACIONAMENTO DE MANUTENÇÃO · OCORRÊNCIA ${maiusculas(numeroOuSN(a.ocorrencia))}`;
 }
