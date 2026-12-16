@@ -1,10 +1,11 @@
+import { numeroOuSN } from 'kit-campo/texto';
 import { startRegistros } from 'kit-campo/app-registros';
 import { sobDemanda } from 'kit-campo/carregar';
 import { byId } from 'kit-campo/dom';
 import { lerEspelho } from 'kit-campo/espelho';
 import { iniciar } from 'kit-campo/iniciar';
 import { acionamentoScreen } from './acionamento-screen';
-import { ocorrenciaLabel, registroLabel } from './domain/format';
+import { registroLabel } from './domain/format';
 import { FORMULARIO, registros, STORAGE_KEY } from './storage';
 import './acionamento.css'; // por último: usa as camadas (@layer) de comum/styles.css
 
@@ -21,7 +22,7 @@ iniciar(async () =>
       nome: 'acionamento',
       botaoFinalizar: 'Finalizar acionamento',
       titulo: 'Últimos acionamentos',
-      identificacao: (a) => `Ocorrência ${ocorrenciaLabel(a.ocorrencia)}`,
+      identificacao: (a) => `Ocorrência ${numeroOuSN(a.ocorrencia)}`,
       rotulo: registroLabel,
     },
     tela: acionamentoScreen,

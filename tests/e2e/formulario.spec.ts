@@ -87,12 +87,28 @@ test('o preenchido e as fotos continuam depois de fechar e abrir o app', async (
   await expect(page.locator('#bitola')).toHaveValue('__outro');
   await expect(page.locator('#fotoInfo')).toHaveText('2 foto(s) anexada(s).');
 
-  // A foto foi reduzida para JPEG de no máximo 1600 px.
-  const tamanho = await page.locator('#thumbs img').first().evaluate(async (img: HTMLImageElement) => {
+  // A grade mostra a miniatura (270 px); a foto guardada (a do PDF) foi reduzida para JPEG de no máximo 1600 px,
+  // com o tamanho anotado junto.
+  const miniatura = await page.locator('#thumbs img').first().evaluate(async (img: HTMLImageElement) => {
     await img.decode();
     return [img.naturalWidth, img.naturalHeight];
   });
-  expect(tamanho).toEqual([1600, 800]);
+  expect(miniatura).toEqual([270, 135]);
+  const guardada = await page.evaluate(
+    () =>
+      new Promise<number[]>((resolve) => {
+        const req = indexedDB.open('ferramentas_fotos_acionamento');
+        req.onsuccess = () => {
+          const todas = req.result.transaction('fotos').objectStore('fotos').getAll();
+          todas.onsuccess = async () => {
+            const f = (todas.result as { blob: Blob; largura: number; altura: number; ordem: number }[]).sort((a, b) => a.ordem - b.ordem)[0]!;
+            const bmp = await createImageBitmap(f.blob);
+            resolve([bmp.width, bmp.height, f.largura, f.altura]);
+          };
+        };
+      }),
+  );
+  expect(guardada).toEqual([1600, 800, 1600, 800]);
 
   await page.getByRole('button', { name: 'Remover foto 1' }).click();
   await expect(page.locator('#fotoInfo')).toHaveText('1 foto(s) anexada(s).');
@@ -186,4 +202,31 @@ test('tipo de caso: cada toque marca ou desmarca; confirmação: só uma respost
   await b('q0', 'Sim').click();
   await b('q0', 'N/A').click();
   await expect(page.locator('[data-grupo="q0"][aria-pressed="true"]')).toHaveText(['N/A']);
+});
+
+test('voltar com o formulário em uso: Descartar, Salvar para continuar depois ou Continuar editando', async ({ page }) => {
+  await page.goto('about:blank'); // a tela de onde se veio (no hub, a inicial)
+  await page.goto('/');
+  await expect(page.locator('#ocorrencia')).toBeVisible(); // a tela abre depois de ler o gravado
+  expect(await page.evaluate(() => window.ferramentasBack?.())).toBe(false); // vazio: sai sem perguntar
+  await preencher(page);
+  expect(await page.evaluate(() => window.ferramentasBack?.())).toBe(true);
+  const janela = page.getByRole('dialog');
+  await expect(janela).toContainText('Acionamento em andamento');
+  await expect(janela.getByRole('button')).toHaveText(['', 'Descartar', 'Salvar para continuar depois', 'Continuar editando']);
+  await expect(janela.getByRole('button', { name: 'Continuar editando' })).toBeFocused();
+  await janela.getByRole('button', { name: 'Continuar editando' }).click();
+  await expect(page.locator('#ocorrencia')).toHaveValue(' 2026123 ');
+  // De novo, agora salvando: sai da tela e o preenchido volta ao abrir.
+  await page.evaluate(() => window.ferramentasBack?.());
+  await page.getByRole('dialog').getByRole('button', { name: 'Salvar para continuar depois' }).click();
+  await expect(page).toHaveURL('about:blank');
+  await page.goto('/');
+  await expect(page.locator('#ocorrencia')).toHaveValue(' 2026123 ');
+  // Descartar: limpa e sai.
+  await page.evaluate(() => window.ferramentasBack?.());
+  await page.getByRole('dialog').getByRole('button', { name: 'Descartar' }).click();
+  await expect(page).toHaveURL('about:blank');
+  await page.goto('/');
+  await expect(page.locator('#ocorrencia')).toHaveValue('');
 });

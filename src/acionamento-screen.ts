@@ -19,8 +19,8 @@ import { camposFaltando } from './domain/validacao';
 import { acoesFormulario } from 'kit-campo/acoes';
 import type { TelaProps } from 'kit-campo/app-registros';
 import { copiarTexto } from 'kit-campo/copiar';
-import { BTN_CHOICE, BTN_LINK, byId, ESCOLHA_NAO, gradeBotoes, h, icon, marcarEscolha, marcarFaltando, PAINEL, secao } from 'kit-campo/dom';
-import { showToast } from 'kit-campo/feedback';
+import { BTN_CHOICE, BTN_CHOICE_VARIAS, BTN_LINK, byId, ESCOLHA_NAO, gradeBotoes, h, icon, marcarEscolha, PAINEL, secao } from 'kit-campo/dom';
+import { avisarFaltando } from 'kit-campo/feedback';
 import { campoOcorrencia } from 'kit-campo/ocorrencia';
 import { lerTurno, receberEquipe } from 'kit-campo/turno';
 
@@ -84,7 +84,7 @@ export function acionamentoScreen(p: TelaProps<Acionamento>): HTMLElement {
   }
 
   /** Botões de um grupo de escolha: `aoTocar` muda o estado, `marcado` diz o que pintar. */
-  function opcoes(nome: string, lista: readonly Opcao[], marcado: (valor: string) => boolean, aoTocar: (valor: string) => void): HTMLButtonElement[] {
+  function opcoes(nome: string, lista: readonly Opcao[], marcado: (valor: string) => boolean, aoTocar: (valor: string) => void, variasMarcadas = false): HTMLButtonElement[] {
     const pintar = () => {
       for (const [i, o] of lista.entries()) marcarEscolha(botoes[i]!, marcado(o.valor), o.marcada);
     };
@@ -93,7 +93,7 @@ export function acionamentoScreen(p: TelaProps<Acionamento>): HTMLElement {
         'button',
         {
           type: 'button',
-          class: `${BTN_CHOICE} min-h-14 px-2 text-sm leading-tight`,
+          class: `${variasMarcadas ? BTN_CHOICE_VARIAS : BTN_CHOICE} min-h-14 px-2 text-sm leading-tight`,
           'data-grupo': nome,
           'data-valor': o.valor,
           onClick: (ev) => {
@@ -130,7 +130,7 @@ export function acionamentoScreen(p: TelaProps<Acionamento>): HTMLElement {
       rotulos,
       opcoes(nome, opcoesDe(lista), (v) => a[chave].includes(v), (v) => {
         a[chave] = a[chave].includes(v) ? a[chave].filter((x) => x !== v) : [...a[chave], v];
-      }),
+      }, true),
     );
 
   /** Escolha única com "Outro" (acesso, redes). O `id` do grupo é o do modelo (o acesso é marcado se faltar). */
@@ -193,15 +193,7 @@ export function acionamentoScreen(p: TelaProps<Acionamento>): HTMLElement {
 
   /** Obrigatórios: marca o que falta, rola até o primeiro e avisa. */
   function validar(): boolean {
-    const faltam = camposFaltando(a);
-    for (const id of faltam) marcarFaltando(byId(id));
-    const primeiro = faltam[0];
-    if (!primeiro) return true;
-    // O número da ocorrência fica escondido até escolher "Outro" na lista da Folha: rola até o bloco dele.
-    const alvo = byId(primeiro);
-    (alvo.classList.contains('hidden') ? alvo.parentElement! : alvo).scrollIntoView({ behavior: 'smooth', block: 'center' });
-    showToast('Preencha os campos obrigatórios (*)', 'warning');
-    return false;
+    return avisarFaltando(camposFaltando(a).map(byId), 'Preencha os campos obrigatórios (*)');
   }
 
   // Número e endereço: a lista da Folha (no hub) escreve nos dois.

@@ -1,6 +1,6 @@
 import type { Linha } from 'kit-campo/pdf-base';
-import { dataArquivo } from 'kit-campo/texto';
-import { ocorrenciaLabel } from './format';
+import { dataArquivo, numeroOuSN } from 'kit-campo/texto';
+
 import { CASOS, COMUNICACOES, naOrdem, PERGUNTAS, valorEscolha, type Acionamento, type Resposta } from './formulario';
 
 /**
@@ -59,5 +59,5 @@ export function nomeArquivoPdf(finalizadoEm: string): string {
 
 /** Rodapé de toda folha: identifica a folha solta pela ocorrência (sem número: S/N). */
 export function rodapeRelatorio(a: Acionamento): string {
-  return `ACIONAMENTO DE MANUTENÇÃO · OCORRÊNCIA ${ocorrenciaLabel(a.ocorrencia).toLocaleUpperCase('pt-BR')}`;
+  return `ACIONAMENTO DE MANUTENÇÃO · OCORRÊNCIA ${numeroOuSN(a.ocorrencia).toLocaleUpperCase('pt-BR')}`;
 }

@@ -26,13 +26,12 @@ test('no hub: a equipe vem da Folha e a ocorrência escolhida na lista traz o n�
   await expect(lista.locator('option')).toHaveText(['Escolher da Folha de Produção…', '2026123', 'S/N · 20L 667392 8737664', '555', 'Outro (digitar)']);
   await expect(page.locator('#ocorrencia')).toBeHidden(); // uma lista só: o campo abre com "Outro" ou numa S/N
   await page.getByRole('button', { name: 'Finalizar acionamento' }).click();
-  await expect(page.locator('#ocorrencia')).toHaveClass(/faltando/);
   await expect(lista).toHaveClass(/faltando/);
   await lista.selectOption({ label: '2026123' });
   await expect(page.locator('#ocorrencia')).toHaveValue('2026123');
   await expect(page.locator('#ocorrencia')).toBeHidden();
   await expect(page.locator('#endereco')).toHaveValue('20L 621329 8702724');
-  await expect(page.locator('#ocorrencia')).not.toHaveClass(/faltando/);
+  await expect(lista).not.toHaveClass(/faltando/);
   await expect(page.locator('#preview')).toContainText('2026123');
   // Sem UTM na Folha: a UTM da escolhida antes sai e o endereço fica para digitar.
   await lista.selectOption({ label: '555' });
