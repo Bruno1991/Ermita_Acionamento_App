@@ -122,7 +122,7 @@ test('trocar a ocorrência da lista por "Outro" tira o número e a UTM dela', as
   await expect(page.locator('#endereco')).toHaveValue('Rua X');
   await page.locator('#ocorrencia').fill('2026124');
   await page.reload();
-  await expect(page.locator('#ocorrencia-folha')).toHaveValue('outro'); // número fora da lista volta com "Outro"
+  await expect(page.locator('#ocorrencia-folha option:checked')).toHaveText('Outro (digitar)'); // número fora da lista volta com "Outro"
   await expect(page.locator('#ocorrencia')).toHaveValue('2026124');
 });
 

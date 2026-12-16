@@ -22,6 +22,7 @@ import type { TelaProps } from 'kit-campo/app-registros';
 import { copiarTexto } from 'kit-campo/copiar';
 import { BTN_CHOICE, BTN_CHOICE_VARIAS, BTN_LINK, byId, ESCOLHA_NAO, gradeBotoes, h, icon, marcarEscolha, PAINEL, secao } from 'kit-campo/dom';
 import { avisarFaltando } from 'kit-campo/feedback';
+import { listaComOutro } from 'kit-campo/lista-outro';
 import { campoOcorrencia } from 'kit-campo/ocorrencia';
 import { lerTurno, receberEquipe } from 'kit-campo/turno';
 
@@ -76,14 +77,17 @@ export function acionamentoScreen(p: TelaProps<Acionamento>): HTMLElement {
 
   // --- Peças do formulário ---------------------------------------------------------------------------------
 
-  /** Campo "Outro": aparece só com a opção OUTRO escolhida (`visivel`); o texto fica guardado mesmo escondido. */
-  function campoOutro(chave: ChaveEscolha, id: string, placeholder: string, visivel = () => a[chave].opcao === OUTRO): HTMLInputElement {
+  /**
+   * Campo "Outro": aparece só com a opção OUTRO escolhida (`visivel`; null: quem mostra é a lista do kit); o texto fica
+   * guardado mesmo escondido.
+   */
+  function campoOutro(chave: ChaveEscolha, id: string, placeholder: string, visivel: (() => boolean) | null = () => a[chave].opcao === OUTRO): HTMLInputElement {
     const el = h('input', { type: 'text', id, class: 'field', placeholder, 'aria-label': placeholder, value: a[chave].outro });
     el.addEventListener('input', () => {
       a[chave].outro = el.value; // `a` é cópia da tela; o que sai para gravar é outra cópia (mudou)
       mudou();
     });
-    outros.push({ el, visivel });
+    if (visivel) outros.push({ el, visivel });
     return el;
   }
 
@@ -175,20 +179,16 @@ export function acionamentoScreen(p: TelaProps<Acionamento>): HTMLElement {
     return el;
   }
 
-  function seletorBitola(): HTMLSelectElement {
-    const el = h(
-      'select',
-      { id: 'bitola', class: 'field' },
-      h('option', { value: '' }, 'Selecione…'),
-      BITOLAS.map((b) => h('option', { value: b }, b)),
-      h('option', { value: OUTRO }, 'Outra (digitar)'),
-    );
-    el.value = a.bitola.opcao;
-    el.addEventListener('change', () => {
-      a.bitola = { ...a.bitola, opcao: el.value };
+  /** A bitola: lista do kit com "Outra (digitar)", que abre o campo. */
+  function bitola(): HTMLElement {
+    const outro = campoOutro('bitola', 'bitola_outro', 'Digite a bitola', null);
+    const escolha = listaComOutro({ id: 'bitola', vazio: 'Selecione…', campo: outro, rotuloOutro: 'Outra (digitar)' });
+    escolha.opcoes(BITOLAS, a.bitola.opcao === OUTRO ? OUTRO : a.bitola.opcao);
+    escolha.lista.addEventListener('change', () => {
+      a.bitola = { ...a.bitola, opcao: escolha.outro() ? OUTRO : escolha.lista.value };
       mudou();
     });
-    return el;
+    return campo('BITOLA da rede primária identificada no local', escolha.lista, outro);
   }
 
   function perguntas(): HTMLElement[] {
@@ -244,7 +244,7 @@ export function acionamentoScreen(p: TelaProps<Acionamento>): HTMLElement {
       'Rede',
       Cable,
       escolhaUnica('rede_primaria', 'redePrimaria', 'Tipo de REDE PRIMÁRIA (MT)', REDES_PRIMARIAS, 'Digite o tipo de rede primária'),
-      campo('BITOLA da rede primária identificada no local', seletorBitola(), campoOutro('bitola', 'bitola_outro', 'Digite a bitola')),
+      bitola(),
       escolhaUnica('rede_secundaria', 'redeSecundaria', 'Tipo de REDE SECUNDÁRIA', REDES_SECUNDARIAS, 'Digite o tipo de rede secundária'),
     ),
     secao(

@@ -29,7 +29,7 @@ async function preencher(page: Page): Promise<void> {
   await marcar('comunicacao', 'Sem sinal');
   await marcar('comunicacao', 'Rádio');
   await marcar('rede_primaria', 'Compacta (spacer)');
-  await page.locator('#bitola').selectOption('__outro');
+  await page.locator('#bitola').selectOption({ label: 'Outra (digitar)' });
   await page.locator('#bitola_outro').fill('25 mm² CA');
   await marcar('rede_secundaria', 'Não possui');
   await page.locator('#identificado').fill('Galho sobre a fase B');
@@ -84,7 +84,7 @@ test('o preenchido e as fotos continuam depois de fechar e abrir o app', async (
   await expect(page.locator('#acesso_outro')).toBeVisible();
   await expect(page.locator('#acesso_outro')).toHaveValue('Só de trator');
   await expect(page.locator('#rede_primaria_outro')).toBeHidden();
-  await expect(page.locator('#bitola')).toHaveValue('__outro');
+  await expect(page.locator('#bitola option:checked')).toHaveText('Outra (digitar)');
   await expect(page.locator('#fotoInfo')).toHaveText('2 foto(s) anexada(s).');
 
   // A grade mostra a miniatura (270 px); a foto guardada (a do PDF) foi reduzida para JPEG de no máximo 1600 px,
