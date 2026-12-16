@@ -230,3 +230,20 @@ test('voltar com o formulário em uso: Descartar, Salvar para continuar depois o
   await page.goto('/');
   await expect(page.locator('#ocorrencia')).toHaveValue('');
 });
+
+test('acesso com várias marcadas, CAZ na bitola e a prévia do texto', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-grupo="acesso"][data-valor="Área privada"]').click();
+  await page.locator('[data-grupo="acesso"][data-valor="Fácil acesso"]').click();
+  await expect(page.locator('[data-grupo="acesso"][aria-pressed="true"]')).toHaveCount(2);
+  const bitola = page.locator('#bitola option');
+  await expect(bitola.nth(1)).toHaveText('CAZ');
+  await expect(bitola.nth(2)).toHaveText('4 AWG');
+  await page.locator('#bitola').selectOption('CAZ');
+  await page.getByText('Pré-visualizar texto').click();
+  const previa = () => page.locator('#preview').textContent();
+  expect(await previa()).toContain('● *Condição de ACESSO:* Fácil acesso, Área privada\n');
+  expect(await previa()).toContain('● *BITOLA da rede primária:* CAZ\n');
+  await page.locator('[data-grupo="acesso"][data-valor="Fácil acesso"]').click();
+  expect(await previa()).toContain('● *Condição de ACESSO:* Área privada\n');
+});

@@ -1,4 +1,4 @@
-import { CASOS, COMUNICACOES, naOrdem, PERGUNTAS, valorEscolha, type Acionamento } from './formulario';
+import { CASOS, COMUNICACOES, naOrdem, PERGUNTAS, valorEscolha, valorVarias, type Acionamento } from './formulario';
 
 /** Campo vazio aparece como travessão na mensagem. */
 const ou = (x: string): string => x || '—';
@@ -19,7 +19,7 @@ export function montarMensagem(a: Acionamento): string {
   m += `*Número da Ocorrência:* ${t(a.ocorrencia)}\n`;
   m += `*Equipe:* ${t(a.equipe)}\n`;
   m += `*Endereço / como chegar:* ${t(a.endereco)}\n\n`;
-  m += `● *Condição de ACESSO:* ${ou(valorEscolha(a.acesso))}\n`;
+  m += `● *Condição de ACESSO:* ${ou(valorVarias(a.acesso))}\n`;
   m += `● *Meio de COMUNICAÇÃO:* ${ou(naOrdem(COMUNICACOES, a.comunicacao).join(', '))}\n`;
   m += `● *Tipo de REDE PRIMÁRIA (MT):* ${ou(valorEscolha(a.redePrimaria))}\n`;
   m += `● *BITOLA da rede primária:* ${ou(valorEscolha(a.bitola))}\n`;

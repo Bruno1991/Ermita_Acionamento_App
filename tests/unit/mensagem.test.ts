@@ -43,7 +43,7 @@ function preenchido(): Acionamento {
     ocorrencia: '  123456 ',
     equipe: 'RO-01',
     endereco: 'Rua A, 10\nPerto da escola',
-    acesso: { opcao: OUTRO, outro: ' Só de barco ' },
+    acesso: { opcao: OUTRO, outro: ' Só de barco ', marcados: [OUTRO] },
     comunicacao: ['Sem sinal', 'Rádio'],
     redePrimaria: { opcao: 'Compacta (spacer)', outro: 'ignorado' },
     bitola: { opcao: OUTRO, outro: '25 mm²' },
@@ -76,5 +76,10 @@ describe('montarMensagem', () => {
   it('"Outro" escolhido sem texto aparece como travessão', () => {
     const m = montarMensagem({ ...acionamentoVazio(), redeSecundaria: { opcao: OUTRO, outro: '   ' } });
     expect(m).toContain('● *Tipo de REDE SECUNDÁRIA:* —\n');
+  });
+
+  it('acesso com várias marcadas: na ordem da lista, com o texto do "Outro" no lugar dele', () => {
+    const m = montarMensagem({ ...acionamentoVazio(), acesso: { opcao: 'Fácil acesso', outro: ' Barco ', marcados: ['Fácil acesso', 'Área privada', OUTRO] } });
+    expect(m).toContain('● *Condição de ACESSO:* Fácil acesso, Área privada, Barco\n');
   });
 });

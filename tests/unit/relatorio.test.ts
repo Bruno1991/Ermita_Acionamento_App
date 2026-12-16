@@ -11,7 +11,7 @@ function exemplo(): Acionamento {
     confirmacoes: ['Não', 'Não', 'Sim', 'Sim', 'Sim'],
     ocorrencia: ' 1200008 ',
     equipe: 'ro-pvh-07',
-    acesso: { opcao: OUTRO, outro: 'facil acesso area privada' },
+    acesso: { opcao: OUTRO, outro: 'facil acesso area privada', marcados: [OUTRO] },
     comunicacao: ['WhatsApp', 'Rádio'],
     redePrimaria: { opcao: 'Convencional (nua)', outro: '' },
     bitola: { opcao: OUTRO, outro: 'caz' },
@@ -53,7 +53,7 @@ describe('linhas do PDF', () => {
   });
 
   it('formulário vazio: casos NÃO e o resto com travessão; "Outro" sem texto também é travessão', () => {
-    const linhas = linhasRelatorio({ ...acionamentoVazio(), acesso: { opcao: OUTRO, outro: '   ' } });
+    const linhas = linhasRelatorio({ ...acionamentoVazio(), acesso: { opcao: OUTRO, outro: '   ', marcados: [OUTRO] } });
     const respostas = linhas.flatMap((l) => ('secao' in l ? [] : [l.resposta]));
     expect(respostas).toHaveLength(21);
     expect(respostas.slice(3, 8)).toEqual(['NÃO', 'NÃO', 'NÃO', 'NÃO', 'NÃO']);
@@ -61,7 +61,7 @@ describe('linhas do PDF', () => {
   });
 
   it('o texto do "Outro" fica guardado, mas só vale com a opção "Outro" escolhida', () => {
-    const a = { ...exemplo(), acesso: { opcao: 'Área privada', outro: 'texto antigo' } };
+    const a = { ...exemplo(), acesso: { opcao: 'Área privada', outro: 'texto antigo', marcados: ['Área privada'] } };
     expect(linhasRelatorio(a).map(texto)[14]).toMatch(/= ÁREA PRIVADA$/);
   });
 });

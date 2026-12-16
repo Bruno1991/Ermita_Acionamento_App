@@ -13,6 +13,7 @@ import {
   type Acionamento,
   type Escolha,
   estaVazio,
+  variasDe,
 } from './domain/formulario';
 import { montarMensagem } from './domain/mensagem';
 import { camposFaltando } from './domain/validacao';
@@ -46,6 +47,9 @@ const RESPOSTA: Record<Resposta, Pick<Opcao, 'icone' | 'marcada'>> = {
 
 const DICA = 'text-xs text-muted';
 
+/** Marca ou desmarca `v` (escolha de várias). */
+const alternar = (lista: readonly string[], v: string): string[] => (lista.includes(v) ? lista.filter((x) => x !== v) : [...lista, v]);
+
 /**
  * A tela do acionamento: o formulário (montado a partir de domain/formulario.ts), as fotos, a prévia da mensagem e as
  * ações no fim. Cada alteração atualiza o estado, a prévia e o rascunho gravado, sem redesenhar (o foco e o teclado
@@ -72,14 +76,14 @@ export function acionamentoScreen(p: TelaProps<Acionamento>): HTMLElement {
 
   // --- Peças do formulário ---------------------------------------------------------------------------------
 
-  /** Campo "Outro": aparece só com a opção OUTRO escolhida; o texto fica guardado mesmo escondido. */
-  function campoOutro(chave: ChaveEscolha, id: string, placeholder: string): HTMLInputElement {
+  /** Campo "Outro": aparece só com a opção OUTRO escolhida (`visivel`); o texto fica guardado mesmo escondido. */
+  function campoOutro(chave: ChaveEscolha, id: string, placeholder: string, visivel = () => a[chave].opcao === OUTRO): HTMLInputElement {
     const el = h('input', { type: 'text', id, class: 'field', placeholder, 'aria-label': placeholder, value: a[chave].outro });
     el.addEventListener('input', () => {
-      a[chave] = { ...a[chave], outro: el.value };
+      a[chave].outro = el.value; // `a` é cópia da tela; o que sai para gravar é outra cópia (mudou)
       mudou();
     });
-    outros.push({ el, visivel: () => a[chave].opcao === OUTRO });
+    outros.push({ el, visivel });
     return el;
   }
 
@@ -129,16 +133,31 @@ export function acionamentoScreen(p: TelaProps<Acionamento>): HTMLElement {
       chave,
       rotulos,
       opcoes(nome, opcoesDe(lista), (v) => a[chave].includes(v), (v) => {
-        a[chave] = a[chave].includes(v) ? a[chave].filter((x) => x !== v) : [...a[chave], v];
+        a[chave] = alternar(a[chave], v);
       }, true),
     );
 
-  /** Escolha única com "Outro" (acesso, redes). O `id` do grupo é o do modelo (o acesso é marcado se faltar). */
-  function escolhaUnica(id: string, chave: Exclude<ChaveEscolha, 'bitola'>, titulo: string, lista: readonly string[], placeholder: string): HTMLElement {
+  /** Escolha única com "Outro" (redes). O `id` do grupo é o do modelo. */
+  function escolhaUnica(id: string, chave: 'redePrimaria' | 'redeSecundaria', titulo: string, lista: readonly string[], placeholder: string): HTMLElement {
     const botoes = opcoes(id, [...opcoesDe(lista), { valor: OUTRO, rotulo: 'Outro' }], (v) => a[chave].opcao === v, (v) => {
       a[chave] = { ...a[chave], opcao: v } satisfies Escolha;
     });
     return h('div', { class: 'flex flex-col gap-3' }, tituloGrupo(`${id}-titulo`, titulo), grupo(id, { 'aria-labelledby': `${id}-titulo` }, botoes), campoOutro(chave, `${id}_outro`, placeholder));
+  }
+
+  /** Condição de acesso: várias marcadas, com "Outro" (o grupo `acesso` fica marcado se faltar). */
+  function acesso(): HTMLElement {
+    const botoes = opcoes('acesso', [...opcoesDe(ACESSOS), { valor: OUTRO, rotulo: 'Outro' }], (v) => a.acesso.marcados.includes(v), (v) => {
+      a.acesso = variasDe(ACESSOS, alternar(a.acesso.marcados, v), a.acesso.outro);
+    }, true);
+    return h(
+      'div',
+      { class: 'flex flex-col gap-3' },
+      tituloGrupo('acesso-titulo', 'Condição de ACESSO ao local do serviço *'),
+      grupo('acesso', { 'aria-labelledby': 'acesso-titulo' }, botoes),
+      h('p', { class: DICA }, 'Pode marcar mais de um.'),
+      campoOutro('acesso', 'acesso_outro', 'Descreva a condição de acesso', () => a.acesso.marcados.includes(OUTRO)),
+    );
   }
 
   const tituloGrupo = (id: string, titulo: string) => h('p', { class: 'lbl', id }, titulo);
@@ -213,7 +232,7 @@ export function acionamentoScreen(p: TelaProps<Acionamento>): HTMLElement {
       campoOcorrencia('Número da Ocorrência *', { numero: ocorrencia, endereco }, turno),
       campo('Equipe *', texto('equipe', { 'aria-required': 'true' })),
       campo('Endereço do local do serviço / como chegar lá *', endereco),
-      escolhaUnica('acesso', 'acesso', 'Condição de ACESSO ao local do serviço *', ACESSOS, 'Descreva a condição de acesso'),
+      acesso(),
       h(
         'div',
         { class: 'space-y-3' },
@@ -238,7 +257,7 @@ export function acionamentoScreen(p: TelaProps<Acionamento>): HTMLElement {
     secao(
       'Texto do acionamento',
       FileText,
-      h('details', { class: 'group' }, h('summary', { class: `${BTN_LINK} cursor-pointer` }, icon(ChevronDown, 'w-4 h-4 group-open:rotate-180'), 'Ver o texto que o Copiar leva'), previa),
+      h('details', { class: 'group' }, h('summary', { class: `${BTN_LINK} cursor-pointer` }, icon(ChevronDown, 'w-4 h-4 group-open:rotate-180'), 'Pré-visualizar texto'), previa),
     ),
     p.fotos.elemento,
     acoesFormulario({

@@ -1,7 +1,7 @@
 import type { Linha } from 'kit-campo/pdf-base';
 import { dataArquivo, numeroOuSN } from 'kit-campo/texto';
 
-import { CASOS, COMUNICACOES, naOrdem, PERGUNTAS, valorEscolha, type Acionamento, type Resposta } from './formulario';
+import { CASOS, COMUNICACOES, naOrdem, PERGUNTAS, valorEscolha, valorVarias, type Acionamento, type Resposta } from './formulario';
 
 /**
  * Linhas do PDF do Acionamento de Manutenção, na ordem e com os rótulos exatos do modelo
@@ -41,7 +41,7 @@ export function linhasRelatorio(a: Acionamento): Linha[] {
       const r = a.confirmacoes[i];
       return item(p.replace(/\?$/, ''), r ? CONFIRMACAO[r] : VAZIO);
     }),
-    item('Condição de ACESSO ao local do serviço (fácil acesso; Área privada)', resposta(valorEscolha(a.acesso))),
+    item('Condição de ACESSO ao local do serviço (fácil acesso; Área privada)', resposta(valorVarias(a.acesso))),
     item('Meio de COMUNICAÇÃO disponível no local do serviço', resposta(naOrdem(COMUNICACOES, a.comunicacao).join(', '))),
     item('Tipo de REDE PRIMÁRIA', resposta(valorEscolha(a.redePrimaria))),
     item('BITOLA da rede Primária identificada pela equipe no local', resposta(valorEscolha(a.bitola))),

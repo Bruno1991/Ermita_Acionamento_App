@@ -11,7 +11,7 @@ for (const { estilo, tema, nome } of APARENCIAS) {
         if (sessionStorage.getItem('semeado')) return;
         sessionStorage.setItem('semeado', '1');
         // Um acionamento no histórico (PDF não baixado), para auditar a janela do histórico com os botões.
-        const dados = { ocorrencia: '1200008', equipe: 'RO-PVH-07', endereco: 'Rua A', acesso: { opcao: 'Fácil acesso', outro: '' } };
+        const dados = { ocorrencia: '1200008', equipe: 'RO-PVH-07', endereco: 'Rua A', acesso: { opcao: 'Fácil acesso', outro: '', marcados: ['Fácil acesso'] } };
         const registro = { id: 'r1', dados, finalizadoEm: '2026-12-10T10:00:00.000Z', baixadaEm: '', fotos: 0 };
         localStorage.setItem('ferramentas:acionamento:v1', JSON.stringify({ versao: 1, rascunho: {}, historico: [registro], reaberta: null }));
         localStorage.setItem('ferramentas:estilo', estilo);

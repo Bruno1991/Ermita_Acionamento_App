@@ -29,6 +29,8 @@ pnpm release "o que mudou"            # sobe a versão, confere, commit, push e 
 ## Regras
 
 - O hub pode voltar sozinho à versão anterior deste módulo: formato gravado novo tem de ser legível pela anterior.
+- A Condição de ACESSO é de várias marcadas (`Varias` em `domain/formulario.ts`): `marcados` vale e `opcao` repete o primeiro
+  só para a versão anterior (escolha única) mostrar algo se o hub voltar; gravado sem `marcados`, a `opcao` vira a marcada.
 - `src/migrar.ts` traz os dados da versão 1.0 (outras chaves e bancos), tudo ou nada, antes de abrir a tela (`src/tela.ts`).
 - `design/*.pdf` tem dados reais de campo: nunca vai para o git.
 - No hub (`kit-campo/turno`), a equipe vem do cabeçalho da Folha e o número da ocorrência é escolhido numa lista só

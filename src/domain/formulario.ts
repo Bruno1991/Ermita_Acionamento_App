@@ -21,6 +21,7 @@ export const ACESSOS = ['Fácil acesso', 'Área privada', 'Difícil acesso'] as 
 export const COMUNICACOES = ['Rádio', 'Telefone', 'WhatsApp', 'Sem sinal'] as const;
 export const REDES_PRIMARIAS = ['Convencional (nua)', 'Compacta (spacer)', 'Isolada / multiplexada', 'Subterrânea'] as const;
 export const BITOLAS = [
+  'CAZ',
   '4 AWG',
   '2 AWG',
   '1/0 AWG',
@@ -46,6 +47,14 @@ export interface Escolha {
   outro: string;
 }
 
+/**
+ * Várias marcadas, com "Outro" (o acesso: "Área privada" e "Fácil acesso" juntas). `marcados` vale; `opcao` repete o
+ * primeiro marcado só para a versão anterior do app, que lia uma escolha única, continuar mostrando algo se o hub voltar.
+ */
+export interface Varias extends Escolha {
+  marcados: string[];
+}
+
 /** Tudo o que o eletricista preenche (as fotos ficam à parte, em comum/fotos.ts). */
 export interface Acionamento {
   /** Tipos de caso marcados (vários). */
@@ -55,7 +64,7 @@ export interface Acionamento {
   ocorrencia: string;
   equipe: string;
   endereco: string;
-  acesso: Escolha;
+  acesso: Varias;
   comunicacao: string[];
   redePrimaria: Escolha;
   bitola: Escolha;
@@ -69,6 +78,12 @@ export interface Acionamento {
 
 const escolhaVazia = (): Escolha => ({ opcao: '', outro: '' });
 
+/** As marcadas na ordem da lista (OUTRO por último), com `opcao` acertado para a versão anterior. */
+export function variasDe(lista: readonly string[], marcados: readonly string[], outro: string): Varias {
+  const m = naOrdem([...lista, OUTRO], marcados);
+  return { opcao: m[0] ?? '', outro, marcados: m };
+}
+
 export function acionamentoVazio(): Acionamento {
   return {
     casos: [],
@@ -76,7 +91,7 @@ export function acionamentoVazio(): Acionamento {
     ocorrencia: '',
     equipe: '',
     endereco: '',
-    acesso: escolhaVazia(),
+    acesso: { ...escolhaVazia(), marcados: [] },
     comunicacao: [],
     redePrimaria: escolhaVazia(),
     bitola: escolhaVazia(),
@@ -90,6 +105,14 @@ export function acionamentoVazio(): Acionamento {
 /** Valor que vai para a mensagem: a opção, ou o texto digitado quando é "Outro". */
 export function valorEscolha(e: Escolha): string {
   return e.opcao === OUTRO ? e.outro.trim() : e.opcao;
+}
+
+/** Valor das várias para a mensagem: as marcadas, com o texto do "Outro" no lugar dele. */
+export function valorVarias(v: Varias): string {
+  return v.marcados
+    .map((m) => (m === OUTRO ? v.outro.trim() : m))
+    .filter(Boolean)
+    .join(', ');
 }
 
 /** Marcados na ordem da lista (não na ordem do toque), como na tela. */

@@ -14,7 +14,7 @@ function memoria(inicial: Record<string, string> = {}): KeyValueStore & { dados:
   return { dados, getItem: (k) => dados.get(k) ?? null, setItem: (k, v) => void dados.set(k, v) };
 }
 
-const preenchido = (ocorrencia: string): Acionamento => ({ ...acionamentoVazio(), ocorrencia, equipe: 'E1', endereco: 'Rua', acesso: { opcao: 'Fácil acesso', outro: '' } });
+const preenchido = (ocorrencia: string): Acionamento => ({ ...acionamentoVazio(), ocorrencia, equipe: 'E1', endereco: 'Rua', acesso: { opcao: 'Fácil acesso', outro: '', marcados: ['Fácil acesso'] } });
 
 function registro(id: string, finalizadoEm: string): Registro {
   return { id, dados: preenchido(id), finalizadoEm, baixadaEm: '', fotos: 0 };
@@ -30,7 +30,7 @@ describe('gravação do estado', () => {
         casos: ['Condutor', 'Poste'],
         confirmacoes: ['Sim', '', 'N/A', 'Não', ''],
         ocorrencia: '9',
-        acesso: { opcao: OUTRO, outro: 'Barco' },
+        acesso: { opcao: OUTRO, outro: 'Barco', marcados: [OUTRO] },
         bitola: { opcao: '4/0 AWG', outro: 'guardado' },
       },
       historico: [{ ...registro('a', '2026-12-10T10:00:00.000Z'), baixadaEm: '2026-12-10T11:00:00.000Z', fotos: 3 }],
@@ -70,12 +70,22 @@ describe('gravação do estado', () => {
     expect(a.confirmacoes).toEqual(['', 'Não', '', '', '']);
     expect(a.ocorrencia).toBe('');
     expect(a.equipe).toBe('E1');
-    expect(a.acesso).toEqual({ opcao: '', outro: '' });
+    expect(a.acesso).toEqual({ opcao: '', outro: '', marcados: [] });
     expect(a.bitola).toEqual({ opcao: OUTRO, outro: '25 mm²' });
     expect(a.comunicacao).toEqual([]);
     expect(historico).toEqual([{ id: 'x', dados: acionamentoVazio(), finalizadoEm: '2026-12-10T10:00:00.000Z', baixadaEm: '', fotos: 0 }]);
     expect(reaberta).toBeNull();
     expect(store.dados.get(STORAGE_KEY)).not.toBe(raw);
+  });
+
+  it('acesso de várias: o gravado como escolha única (versão anterior) vira uma marcada, e `opcao` segue o primeiro', () => {
+    const antigo = (acesso: unknown) => loadData(memoria({ [STORAGE_KEY]: JSON.stringify({ versao: 1, rascunho: { acesso } }) })).rascunho.acesso;
+    expect(antigo({ opcao: 'Área privada', outro: '' })).toEqual({ opcao: 'Área privada', outro: '', marcados: ['Área privada'] });
+    expect(antigo({ opcao: 'x', outro: 'Barco', marcados: [OUTRO, 'Área privada', 'Fácil acesso', 'Inventado'] })).toEqual({
+      opcao: 'Fácil acesso',
+      outro: 'Barco',
+      marcados: ['Fácil acesso', 'Área privada', OUTRO],
+    });
   });
 
   it('o espelho do IndexedDB vale quando é mais novo ou o localStorage sumiu', () => {
