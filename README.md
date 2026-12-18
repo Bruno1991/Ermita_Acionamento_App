@@ -39,5 +39,5 @@ Este repositório é a origem do app. Ele também aparece dentro do Ferramentas 
 
 ## Créditos
 
-© Ermita App. Desenvolvimento: Elias Bruno Silva e Claude Code. Fontes dos temas: Inter, PT Sans e Selawik
+© Ermita App(https://github.com/ermitajunior). Desenvolvimento: Elias Bruno Silva e Claude Code. Fontes dos temas: Inter, PT Sans e Selawik
 (SIL OFL 1.1). Ícones: Lucide (ISC).
